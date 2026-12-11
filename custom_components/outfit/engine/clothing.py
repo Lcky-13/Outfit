@@ -1,0 +1,169 @@
+"""Temperature categories, thresholds, accessories, clothing and advice texts."""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from enum import StrEnum
+
+from .scenes import SKY_RAIN, SKY_SNOW
+
+
+class Category(StrEnum):
+    HOT = "hot"
+    WARM = "warm"
+    COOL = "cool"
+    COLD = "cold"
+    VERY_COLD = "very_cold"
+    FROST = "frost"
+
+
+@dataclass(frozen=True)
+class Thresholds:
+    """Integer °C boundaries applied to the ROUNDED feels-like temperature.
+
+    hot  : feels >= hot_min            (default 25)
+    warm : warm_min <= feels < hot_min (default 18)
+    cool : cool_min <= feels < warm_min (default 10)
+    cold : cold_min <= feels < cool_min (default 0)
+    very_cold: frost_max < feels < cold_min (default -5..-1)
+    frost: feels <= frost_max          (default -6)
+    """
+
+    hot_min: int = 25
+    warm_min: int = 18
+    cool_min: int = 10
+    cold_min: int = 0
+    frost_max: int = -6
+
+    def errors(self) -> list[str]:
+        errs: list[str] = []
+        if not (self.hot_min > self.warm_min > self.cool_min > self.cold_min):
+            errs.append("hot_min > warm_min > cool_min > cold_min must hold")
+        if self.frost_max > self.cold_min - 2:
+            errs.append("frost_max must be at least 2 below cold_min (very_cold needs a range)")
+        return errs
+
+    def is_valid(self) -> bool:
+        return not self.errors()
+
+
+def round_half_up(value: float) -> int:
+    """Whole degrees, .5 rounds up (Python's round() is banker's rounding)."""
+    return int(math.floor(value + 0.5))
+
+
+def classify(feels: int, t: Thresholds) -> Category:
+    if feels >= t.hot_min:
+        return Category.HOT
+    if feels >= t.warm_min:
+        return Category.WARM
+    if feels >= t.cool_min:
+        return Category.COOL
+    if feels >= t.cold_min:
+        return Category.COLD
+    if feels <= t.frost_max:
+        return Category.FROST
+    return Category.VERY_COLD
+
+
+# Accessories per scene (ported from the YAML reference).
+# NEW vs YAML: hot_rain, very_cold_rain.
+SCENE_ACCESSORIES: dict[str, tuple[str, ...]] = {
+    "hot_sun": ("sunglasses",), "hot_cloudy": (), "hot_rain": ("umbrella",),
+    "warm_sun": ("sunglasses",), "warm_cloudy": (), "warm_rain": ("umbrella",),
+    "cool_sun": ("cap",), "cool_cloudy": (), "cool_rain": ("umbrella",),
+    "cold_sun": ("hat", "scarf", "sunglasses"), "cold_cloudy": ("hat", "scarf"),
+    "cold_rain": ("scarf", "umbrella"), "cold_snow": ("hat", "scarf"),
+    "very_cold_sun": ("hat", "scarf", "gloves", "sunglasses"),
+    "very_cold_cloudy": ("hat", "scarf", "gloves"),
+    "very_cold_rain": ("hat", "scarf", "gloves", "umbrella"),
+    "very_cold_snow": ("hat", "scarf", "gloves"),
+    "frost_sun": ("hat", "scarf", "gloves", "sunglasses"),
+    "frost_cloudy": ("hat", "scarf", "gloves"),
+    "frost_snow": ("hat", "scarf", "gloves"),
+}
+
+# Clothing key per category (YAML: light / tshirt / hoodie / jacket / winter).
+CLOTHING: dict[Category, str] = {
+    Category.HOT: "light",
+    Category.WARM: "tshirt",
+    Category.COOL: "hoodie",
+    Category.COLD: "jacket",
+    Category.VERY_COLD: "winter",
+    Category.FROST: "winter",
+}
+CLOTHING_KEYS = ("light", "tshirt", "hoodie", "jacket", "winter")
+
+
+def body_layer(feels: int, category: Category, sky: str) -> str:
+    """YAML rule: raincoat for rain at 5..21 °C, otherwise the category's clothing."""
+    if sky == SKY_RAIN and 5 <= feels < 22:
+        return "raincoat"
+    return CLOTHING[category]
+
+
+def shoes(feels: int, sky: str) -> str:
+    if feels < 0 or (feels <= 1 and sky in (SKY_RAIN, SKY_SNOW)):
+        return "winterboots"
+    if sky == SKY_RAIN:
+        return "rainboots"
+    if feels >= 25:
+        return "sandals"
+    if feels >= 12:
+        return "sneakers"
+    return "boots"
+
+
+def wind_level(wind_ms: float | None) -> str:
+    kmh = (wind_ms or 0.0) * 3.6
+    return "calm" if kmh < 10 else "moderate" if kmh < 30 else "strong"
+
+
+STRONG_WIND_KMH = 30.0
+
+TEXTS = {
+    "ru": {
+        "feels": "Ощущается как {n}°.",
+        "sky": {"sun": "Ясно", "cloudy": "Облачно", "rain": "Дождь", "snow": "Снег"},
+        "wind": {"calm": "Безветренно", "moderate": "Умеренный ветер", "strong": "Сильный ветер"},
+        "umbrella": "Возьми зонт.",
+        "ice": "Возможна наледь, обувь с протектором.",
+        "day_prefix": "В ближайшие 12 часов:",
+        "day_rain": "Ожидается дождь, возьми зонт.",
+        "day_snow": "Ожидается снег.",
+        "day_ice": "Возможен гололёд, обувь с протектором.",
+        "day_wind": "Ожидается сильный ветер.",
+    },
+    "en": {
+        "feels": "Feels like {n}°.",
+        "sky": {"sun": "Clear", "cloudy": "Cloudy", "rain": "Rain", "snow": "Snow"},
+        "wind": {"calm": "Calm", "moderate": "Moderate wind", "strong": "Strong wind"},
+        "umbrella": "Take an umbrella.",
+        "ice": "Possible ice, wear shoes with good grip.",
+        "day_prefix": "Next 12 hours:",
+        "day_rain": "Rain expected, take an umbrella.",
+        "day_snow": "Snow expected.",
+        "day_ice": "Black ice possible, wear shoes with good grip.",
+        "day_wind": "Strong wind expected.",
+    },
+}
+
+
+def _texts(lang: str) -> dict:
+    return TEXTS.get(lang, TEXTS["en"])
+
+
+def build_advice(feels: int, sky: str, wind: str, accessories: tuple[str, ...], ice: bool, lang: str) -> str:
+    t = _texts(lang)
+    parts = [t["feels"].format(n=feels), f"{t['sky'][sky]}.", f"{t['wind'][wind]}."]
+    if "umbrella" in accessories:
+        parts.append(t["umbrella"])
+    if ice:
+        parts.append(t["ice"])
+    return " ".join(parts)
+
+
+def build_day_advice(rain: bool, snow: bool, ice: bool, wind: bool, lang: str) -> str:
+    t = _texts(lang)
+    parts = [t[k] for k, on in (("day_rain", rain), ("day_snow", snow), ("day_ice", ice), ("day_wind", wind)) if on]
+    return f"{t['day_prefix']} {' '.join(parts)}" if parts else ""

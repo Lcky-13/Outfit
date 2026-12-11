@@ -1,0 +1,12 @@
+# Помощник переключения «Сейчас / +2 / +4 / +6 ч».
+# Нужен, когда пакет packages/outfit.yaml уже удалён (в нём этот helper и жил).
+input_select:
+  outfit_offset:
+    name: Прогноз на
+    icon: mdi:clock-outline
+    initial: "Сейчас"
+    options:
+      - "Сейчас"
+      - "Через 2 часа"
+      - "Через 4 часа"
+      - "Через 6 часов"
