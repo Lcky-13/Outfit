@@ -1,0 +1,222 @@
+# Outfit card (EN) — for the Outfit integration.
+# 1) The entity sensor.outfit_recommendation is fixed (independent of the HA language).
+# 2) Requires input_select.outfit_offset — see outfit_offset_helper.yaml (shared by RU and EN).
+# 3) Replace weather.forecast_home_assistant with your Met.no entity.
+# 4) Requires the HACS card button-card.
+type: vertical-stack
+cards:
+  - type: custom:button-card
+    entity: sensor.outfit_recommendation
+    triggers_update:
+      - input_select.outfit_offset
+    show_name: false
+    show_state: false
+    show_icon: false
+    tap_action:
+      action: none
+    custom_fields:
+      figure: |
+        [[[
+          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var fc = entity.attributes.forecast || {};
+          var d = fc[sel] || fc['now'];
+          if (!d || !d.available || !d.scene_file)
+            return '<div style="opacity:.85;font-size:20px">No data</div>';
+          var url = '/outfit/scenes/' + d.scene_file;
+          return `<img src="${url}" onerror="this.onerror=null;this.src='${url}?r='+Date.now()" style="max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3));border-radius:14px;">`;
+        ]]]
+      advice: |
+        [[[
+          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var fc = entity.attributes.forecast || {};
+          var d = fc[sel] || fc['now'];
+          return d && d.advice ? d.advice : 'Not enough data for a recommendation.';
+        ]]]
+      day_advice: |
+        [[[
+          return entity.attributes.day_advice || '';
+        ]]]
+      chips: |
+        [[[
+          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var fc = entity.attributes.forecast || {};
+          var d = fc[sel] || fc['now'];
+          if (!d || !d.available) return '';
+          var acc = d.acc || [];
+          var fs = 14, icon = 16, padV = 5, padH = 14;
+          var chip = (ic, label) => `<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.22);padding:${padV}px ${padH}px;border-radius:${fs}px;margin:4px 6px 0;font-size:${fs}px;"><ha-icon icon="${ic}" style="--mdc-icon-size:${icon}px"></ha-icon>${label}</span>`;
+          var items = [
+            ['umbrella', 'mdi:umbrella', 'Umbrella'],
+            ['hat', 'mdi:hat-fedora', 'Hat'],
+            ['cap', 'mdi:hat-fedora', 'Cap'],
+            ['scarf', 'mdi:snowflake-variant', 'Scarf'],
+            ['gloves', 'mdi:hand-back-right', 'Gloves'],
+            ['sunglasses', 'mdi:sunglasses', 'Sunglasses']
+          ];
+          var html = items.filter(i => acc.includes(i[0])).map(i => chip(i[1], i[2])).join('');
+          if (d.ice === true) html += chip('mdi:snowflake-alert', 'Slippery');
+          if (d.windy === true) html += chip('mdi:weather-windy', 'Strong wind');
+          return html;
+        ]]]
+    styles:
+      card:
+        - height: 450px
+        - border-radius: 8px
+        - padding: 16px
+        - color: white
+        - background: |
+            [[[
+              var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+              var fc = entity.attributes.forecast || {};
+              var d = fc[sel] || fc['now'];
+              var g = {
+                hot: 'linear-gradient(135deg,#f59e0b,#ef4444)',
+                warm: 'linear-gradient(135deg,#34d399,#059669)',
+                cool: 'linear-gradient(135deg,#2dd4bf,#0284c7)',
+                cold: 'linear-gradient(135deg,#3b82f6,#6366f1)',
+                very_cold: 'linear-gradient(135deg,#6366f1,#1e3a8a)',
+                frost: 'linear-gradient(135deg,#4338ca,#0f172a)'
+              };
+              return (d && g[d.category]) || 'linear-gradient(135deg,#64748b,#334155)';
+            ]]]
+      grid:
+        - grid-template-areas: '"figure" "title" "advice" "day_advice" "chips"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: minmax(0,1fr) min-content min-content min-content min-content
+        - row-gap: 6px
+        - height: 100%
+      custom_fields:
+        figure:
+          - justify-self: center
+          - align-self: center
+          - width: 100%
+          - height: 100%
+          - display: flex
+          - align-items: center
+          - justify-content: center
+          - overflow: hidden
+        advice:
+          - justify-self: center
+          - text-align: center
+          - font-size: 16px
+          - font-weight: 600
+          - opacity: 0.95
+          - white-space: normal
+          - width: 100%
+        day_advice:
+          - justify-self: center
+          - text-align: center
+          - font-size: 16px
+          - font-weight: 500
+          - opacity: 0.9
+          - font-style: italic
+          - white-space: normal
+          - width: 100%
+        chips:
+          - justify-self: center
+          - text-align: center
+          - width: 100%
+  - type: horizontal-stack
+    cards:
+      - type: custom:button-card
+        name: Now
+        entity: input_select.outfit_offset
+        show_icon: false
+        tap_action:
+          action: call-service
+          service: input_select.select_option
+          service_data:
+            entity_id: input_select.outfit_offset
+            option: 'now'
+        styles:
+          card:
+            - padding: 4px 4px
+            - font-size: 13px
+            - border-radius: 8px
+            - background: >
+                [[[ return entity.state === 'now' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+            - color: >
+                [[[ return entity.state === 'now' ? 'white' : 'var(--primary-text-color)'; ]]]
+      - type: custom:button-card
+        name: In 2 hours
+        entity: input_select.outfit_offset
+        show_icon: false
+        tap_action:
+          action: call-service
+          service: input_select.select_option
+          service_data:
+            entity_id: input_select.outfit_offset
+            option: '2h'
+        styles:
+          card:
+            - padding: 4px 4px
+            - font-size: 13px
+            - border-radius: 8px
+            - background: >
+                [[[ return entity.state === '2h' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+            - color: >
+                [[[ return entity.state === '2h' ? 'white' : 'var(--primary-text-color)'; ]]]
+      - type: custom:button-card
+        name: In 4 hours
+        entity: input_select.outfit_offset
+        show_icon: false
+        tap_action:
+          action: call-service
+          service: input_select.select_option
+          service_data:
+            entity_id: input_select.outfit_offset
+            option: '4h'
+        styles:
+          card:
+            - padding: 4px 4px
+            - font-size: 13px
+            - border-radius: 8px
+            - background: >
+                [[[ return entity.state === '4h' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+            - color: >
+                [[[ return entity.state === '4h' ? 'white' : 'var(--primary-text-color)'; ]]]
+      - type: custom:button-card
+        name: In 6 hours
+        entity: input_select.outfit_offset
+        show_icon: false
+        tap_action:
+          action: call-service
+          service: input_select.select_option
+          service_data:
+            entity_id: input_select.outfit_offset
+            option: '6h'
+        styles:
+          card:
+            - padding: 4px 4px
+            - font-size: 13px
+            - border-radius: 8px
+            - background: >
+                [[[ return entity.state === '6h' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+            - color: >
+                [[[ return entity.state === '6h' ? 'white' : 'var(--primary-text-color)'; ]]]
+      - type: custom:button-card
+        name: In 8 hours
+        entity: input_select.outfit_offset
+        show_icon: false
+        tap_action:
+          action: call-service
+          service: input_select.select_option
+          service_data:
+            entity_id: input_select.outfit_offset
+            option: '8h'
+        styles:
+          card:
+            - padding: 4px 4px
+            - font-size: 13px
+            - border-radius: 8px
+            - background: >
+                [[[ return entity.state === '8h' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+            - color: >
+                [[[ return entity.state === '8h' ? 'white' : 'var(--primary-text-color)'; ]]]
+  - type: weather-forecast
+    entity: weather.forecast_home_assistant
+    forecast_type: hourly
+    show_current: true
+    secondary_info_attribute: wind_speed
+    tap_action:
+      action: more-info

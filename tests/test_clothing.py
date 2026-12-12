@@ -1,6 +1,6 @@
 import pytest
 from engine.clothing import (
-    Category, Thresholds, body_layer, build_advice, build_day_advice, classify, round_half_up, shoes,
+    Category, Thresholds, convert_thresholds, default_thresholds, body_layer, build_advice, build_day_advice, classify, round_half_up, shoes,
 )
 
 D = Thresholds()
@@ -51,6 +51,23 @@ def test_body_and_shoes_yaml_rules():
 
 def test_advice_texts():
     s = build_advice(3, "rain", "strong", ("umbrella",), True, "ru")
-    assert s.startswith("Ощущается как 3°. Дождь. Сильный ветер.") and "зонт" in s and "наледь" in s
+    assert s.startswith("Ощущается как 3°C. Дождь. Сильный ветер.") and "зонт" in s and "наледь" in s
     assert build_day_advice(False, False, False, False, "ru") == ""
     assert "дождь" in build_day_advice(True, False, False, False, "ru")
+
+
+def test_default_thresholds_per_unit():
+    c, f = default_thresholds("°C"), default_thresholds("°F")
+    assert (c.hot_min, c.frost_max) == (25, -6) and (f.hot_min, f.cold_min, f.frost_max) == (77, 32, 21)
+    assert c.is_valid() and f.is_valid()
+
+
+def test_convert_thresholds_roundtrip_and_validity():
+    f = convert_thresholds(default_thresholds("°C"), "°C", "°F")
+    assert (f.hot_min, f.warm_min, f.cool_min, f.cold_min, f.frost_max) == (77, 64, 50, 32, 21)
+    assert convert_thresholds(f, "°F", "°C") == default_thresholds("°C")
+    assert convert_thresholds(f, "°F", "°F") is f
+
+
+def test_advice_uses_unit():
+    assert build_advice(77, "sun", "calm", (), False, "en", "°F").startswith("Feels like 77°F.")

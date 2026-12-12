@@ -1,63 +1,55 @@
 # Outfit — Smart Weather Clothing Advisor
 
-Интеграция Home Assistant: рекомендация одежды по ощущаемой температуре и прогнозу (сейчас, +2, +4, +6 ч).
-Работает локально, без облака и регистрации; данные берёт из погодных сущностей HA (Met.no, Open-Meteo, OpenWeatherMap).
+Home Assistant integration that tells you what to wear: it takes the Met.no weather entity, calculates the
+**feels-like temperature (Steadman)** and recommends clothing and accessories for **now, +2, +4, +6 and +8 hours**.
+Runs fully locally — no cloud, no registration. Русская версия: [README.ru.md](README.ru.md).
 
-## Установка
-HACS → Custom repositories → URL репозитория, категория *Integration* → установить → перезапустить HA →
-*Настройки → Устройства и службы → Добавить интеграцию → Outfit*.
+## Install
+- **HACS** (public repo): Custom repositories → add the repo URL as *Integration* → install → restart HA.
+- **Manual / private repo**: copy `custom_components/outfit` to `/config/custom_components/`, restart HA.
 
-## Настройка
-1. **Источник погоды** — текущая погода и прогноз (нужен почасовой прогноз).
-2. **Источник ощущаемой температуры** — может совпадать с первым.
-3. **Прогноз брать из** — источник погоды (по умолчанию) или источник ощущаемой температуры.
-4. **Пороги** шести категорий. Всё меняется позже через *Настроить*; перезапуск HA не нужен (интеграция перезагружается сама).
+Then *Settings → Devices & services → Add integration → Outfit*.
 
-## Ощущаемая температура
-Готовое значение (`apparent_temperature`) → иначе Стедман `T + 0.33·e − 0.70·V − 4` (V в м/с, единицы нормализуются) → иначе **недоступно** (подстановок нет).
-Значение округляется **до целого (0.5 — вверх)**, и именно оно определяет категорию и показывается.
+## Settings (changeable later via *Configure*, no restart needed)
+| Setting | Meaning |
+|---|---|
+| Met.no weather entity | v1 supports the standard Home Assistant **Met.no** integration only. Needs an hourly forecast. |
+| Language of advice texts | `ru` or `en` (defaults to the HA language). |
+| Six category thresholds | Whole degrees, **in your HA temperature unit** (°C or °F). |
 
-| Категория | id | По умолчанию |
-|---|---|---|
-| Жарко | `hot` | ≥ 25 |
-| Тепло | `warm` | 18…24 |
-| Прохладно | `cool` | 10…17 |
-| Холодно | `cold` | 0…9 |
-| Очень холодно | `very_cold` | −5…−1 |
-| Мороз | `frost` | ≤ −6 |
+## Feels-like temperature
+Always calculated from the entity's temperature, humidity and wind with the Steadman formula
+`T + 0.33·e − 0.70·V − 4` (V in m/s). If an input is missing the value is **unavailable** — nothing is invented.
+Units of the weather entity (°C/°F, km/h / mph / m/s …) are converted automatically.
+The result is converted to **your unit**, rounded to whole degrees (0.5 rounds up) and that one value is used both
+for the category and for display.
 
-## Сенсоры
-Текущие: температура, ощущаемая, категория, условия, сцена, аксессуары, рекомендация (атрибут `forecast` со всеми слотами).
-Прогноз: `feels_2h/4h/6h` + `category_2h/4h/6h`. Диагностика: источники, метод ощущаемой температуры, доступность данных.
-Сцены отдаются по `/outfit/scenes/<файл>.svg`; URL текущей — в атрибуте `scene_url`.
-
-## Погодные источники
-Какие параметры реально есть у вашей сущности, показывает диагностический сенсор *Data availability*. По документации HA:
-
-| | Met.no | Open-Meteo | OpenWeatherMap |
+| Category | id | Default °C | Default °F |
 |---|---|---|---|
-| Готовая ощущаемая (прогноз) | не подтверждено — Стедман | да (почасовой прогноз) | уточняйте по своей сущности |
-| Влажность в прогнозе | уточняйте | да | уточняйте |
-| Ограничения | — | бесплатно только для некоммерческого использования; в текущих условиях по документации — температура, ветер, условие | бесплатный режим: шаг прогноза 3 ч; почасовой прогноз — только One Call 3.0 |
+| Hot | `hot` | ≥ 25 | ≥ 77 |
+| Warm | `warm` | 18…24 | 64…76 |
+| Cool | `cool` | 10…17 | 50…63 |
+| Cold | `cold` | 0…9 | 32…49 |
+| Very cold | `very_cold` | −5…−1 | 22…31 |
+| Frost | `frost` | ≤ −6 | ≤ 21 |
 
-> Колонки «уточняйте» заполните по результатам диагностики на реальных сущностях, прежде чем выпускать v1.0.
+If you change the HA unit system later, stored thresholds are converted automatically.
 
-## Карточка Lovelace
-`examples/outfit_card.yaml` — карточка под новые сенсоры (нужен HACS `button-card`), `examples/outfit_offset_helper.yaml` — переключатель «Сейчас / +2 / +4 / +6 ч».
-Замените `sensor.outfit_clothing_recommendation` на ваш entity_id. Сцены грузятся с `/outfit/scenes/`.
+## Entities
+Entity ids are **fixed** and do not depend on the Home Assistant language:
+`sensor.outfit_recommendation` (main, attribute `forecast`), `_temperature`, `_feels_like`, `_category`, `_condition`,
+`_scene`, `_accessories`, `_feels_2h/4h/6h/8h`, `_category_2h/4h/6h/8h`, diagnostics `_sources`, `_feels_method`,
+`_data_availability`. Display names follow the HA server language when the entity is first created.
+Upgrading from an older build renames existing entities to these ids once (later manual renames are kept).
 
-## Сцены (20 SVG)
-Имена и порядок — в `engine/scenes.py` (`SCENE_FILES`). Из 18 старых сцен переименование делает
-`python3 tools/migrate_scenes.py /config/www/outfit_scenes custom_components/outfit/scenes`.
-**Нужно нарисовать:** `scene_02_hot_rain.svg`, `scene_15_v_cold_rain.svg`.
-Если сцены нет (снег при жаре, дождь в мороз) — берётся ближайшая (`FALLBACKS`).
+## Lovelace card
+`examples/outfit_card.en.yaml` (English) or `examples/outfit_card.ru.yaml` (Russian) — requires HACS `button-card` and the helper from
+`examples/outfit_offset_helper.yaml` (`input_select.outfit_offset`, options `now/2h/4h/6h/8h`, shared by both cards).
+Replace `weather.forecast_home_assistant` in the last card with your Met.no entity.
 
-## Отличия от YAML-эталона
-- Категория считается по **округлённой** ощущаемой (YAML — по неокруглённой): 24.6 теперь `hot`.
-- Старые `frost` → `very_cold`, старые `icefrost` → `frost`.
-- Нет данных → «недоступно», а не температура воздуха.
-- Прогноз ищется по времени; если ближайший шаг дальше 90 мин — слот недоступен.
+## Scenes
+20 SVG scenes in `custom_components/outfit/scenes/`, served at `/outfit/scenes/<file>.svg`.
+File names must not contain spaces (a test enforces this). Missing combinations (e.g. snow at +20 °C) fall back to the nearest scene.
 
-## Разработка
-`pip install pytest && pytest` — движок (`engine/`) не импортирует Home Assistant.
-# outfit
+## Development
+`pip install pytest && pytest` — the engine (`engine/`) does not import Home Assistant.

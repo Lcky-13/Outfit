@@ -3,11 +3,10 @@
     "step": {
       "user": {
         "title": "Outfit",
-        "description": "Pick two weather entities and the temperature thresholds (feels-like, whole °C).",
+        "description": "Pick the Met.no weather entity, the language of the advice texts and the feels-like thresholds (whole degrees, in your Home Assistant temperature unit).",
         "data": {
-          "weather_source": "Weather source (current + forecast)",
-          "feels_source": "Feels-like source",
-          "forecast_source": "Forecast taken from",
+          "weather_source": "Met.no weather entity",
+          "language": "Language of advice texts",
           "hot_min": "Hot from (≥)",
           "warm_min": "Warm from (≥)",
           "cool_min": "Cool from (≥)",
@@ -15,9 +14,8 @@
           "frost_max": "Frost up to (≤)"
         },
         "data_description": {
-          "weather_source": "Met.no, Open-Meteo or OpenWeatherMap weather entity.",
-          "feels_source": "May be the same entity. If it has no apparent_temperature, Steadman is used.",
-          "frost_max": "Very cold is everything between this value and the 'Cold from' threshold."
+          "weather_source": "Feels-like is calculated (Steadman) from temperature, humidity and wind of this entity.",
+          "frost_max": "Very cold is everything between this value and 'Cold from'."
         }
       }
     },
@@ -34,10 +32,10 @@
     "step": {
       "init": {
         "title": "Outfit",
+        "description": "Pick the Met.no weather entity, the language of the advice texts and the feels-like thresholds (whole degrees, in your Home Assistant temperature unit).",
         "data": {
-          "weather_source": "Weather source (current + forecast)",
-          "feels_source": "Feels-like source",
-          "forecast_source": "Forecast taken from",
+          "weather_source": "Met.no weather entity",
+          "language": "Language of advice texts",
           "hot_min": "Hot from (≥)",
           "warm_min": "Warm from (≥)",
           "cool_min": "Cool from (≥)",
@@ -45,9 +43,8 @@
           "frost_max": "Frost up to (≤)"
         },
         "data_description": {
-          "weather_source": "Met.no, Open-Meteo or OpenWeatherMap weather entity.",
-          "feels_source": "May be the same entity. If it has no apparent_temperature, Steadman is used.",
-          "frost_max": "Very cold is everything between this value and the 'Cold from' threshold."
+          "weather_source": "Feels-like is calculated (Steadman) from temperature, humidity and wind of this entity.",
+          "frost_max": "Very cold is everything between this value and 'Cold from'."
         }
       }
     },
@@ -58,10 +55,10 @@
     }
   },
   "selector": {
-    "forecast_source": {
+    "language": {
       "options": {
-        "primary": "Weather source",
-        "feels_source": "Feels-like source"
+        "ru": "Русский",
+        "en": "English"
       }
     }
   },
@@ -151,8 +148,22 @@
           "frost": "Frost"
         }
       },
+      "feels_8h": {
+        "name": "Feels like in 8 hours"
+      },
+      "category_8h": {
+        "name": "Category in 8 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
       "sources": {
-        "name": "Weather sources"
+        "name": "Weather source"
       },
       "feels_method": {
         "name": "Feels-like method",

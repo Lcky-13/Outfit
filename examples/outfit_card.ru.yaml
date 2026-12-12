@@ -1,12 +1,12 @@
-# Outfit card v2 — работает с интеграцией Outfit (не с YAML-пакетом).
-# 1) Замените sensor.outfit_clothing_recommendation на реальный entity_id
-#    (Инструменты разработчика → Состояния → поиск "outfit", атрибут forecast).
-# 2) Нужен input_select.outfit_offset (см. outfit_offset_helper.yaml).
-# 3) Нужны HACS-карточка button-card и SVG-сцены в custom_components/outfit/scenes/.
+# Outfit card (RU) — для интеграции Outfit.
+# 1) Сущность sensor.outfit_recommendation фиксирована (не зависит от языка HA).
+# 2) Нужен input_select.outfit_offset — см. outfit_offset_helper.yaml (общий для RU и EN).
+# 3) Замените weather.forecast_home_assistant на вашу сущность Met.no.
+# 4) Нужна HACS-карточка button-card.
 type: vertical-stack
 cards:
   - type: custom:button-card
-    entity: sensor.outfit_clothing_recommendation
+    entity: sensor.outfit_recommendation
     triggers_update:
       - input_select.outfit_offset
     show_name: false
@@ -17,18 +17,19 @@ cards:
     custom_fields:
       figure: |
         [[[
-          var map = {'Сейчас':'now','Через 2 часа':'2h','Через 4 часа':'4h','Через 6 часов':'6h'};
-          var sel = (states['input_select.outfit_offset'] || {}).state || 'Сейчас';
-          var d = (entity.attributes.forecast || {})[map[sel] || 'now'];
+          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var fc = entity.attributes.forecast || {};
+          var d = fc[sel] || fc['now'];
           if (!d || !d.available || !d.scene_file)
             return '<div style="opacity:.85;font-size:20px">Нет данных</div>';
-          return `<img src="/outfit/scenes/${d.scene_file}" style="max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3));border-radius:14px;">`;
+          var url = '/outfit/scenes/' + d.scene_file;
+          return `<img src="${url}" onerror="this.onerror=null;this.src='${url}?r='+Date.now()" style="max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3));border-radius:14px;">`;
         ]]]
       advice: |
         [[[
-          var map = {'Сейчас':'now','Через 2 часа':'2h','Через 4 часа':'4h','Через 6 часов':'6h'};
-          var sel = (states['input_select.outfit_offset'] || {}).state || 'Сейчас';
-          var d = (entity.attributes.forecast || {})[map[sel] || 'now'];
+          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var fc = entity.attributes.forecast || {};
+          var d = fc[sel] || fc['now'];
           return d && d.advice ? d.advice : 'Недостаточно данных для рекомендации.';
         ]]]
       day_advice: |
@@ -37,12 +38,12 @@ cards:
         ]]]
       chips: |
         [[[
-          var map = {'Сейчас':'now','Через 2 часа':'2h','Через 4 часа':'4h','Через 6 часов':'6h'};
-          var sel = (states['input_select.outfit_offset'] || {}).state || 'Сейчас';
-          var d = (entity.attributes.forecast || {})[map[sel] || 'now'];
+          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var fc = entity.attributes.forecast || {};
+          var d = fc[sel] || fc['now'];
           if (!d || !d.available) return '';
           var acc = d.acc || [];
-          var fs = 18, icon = 26, padV = 7, padH = 16;
+          var fs = 14, icon = 16, padV = 5, padH = 14;
           var chip = (ic, label) => `<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.22);padding:${padV}px ${padH}px;border-radius:${fs}px;margin:4px 6px 0;font-size:${fs}px;"><ha-icon icon="${ic}" style="--mdc-icon-size:${icon}px"></ha-icon>${label}</span>`;
           var items = [
             ['umbrella', 'mdi:umbrella', 'Зонт'],
@@ -59,15 +60,15 @@ cards:
         ]]]
     styles:
       card:
-        - height: 610px
-        - border-radius: 24px
+        - height: 450px
+        - border-radius: 8px
         - padding: 16px
         - color: white
         - background: |
             [[[
-              var map = {'Сейчас':'now','Через 2 часа':'2h','Через 4 часа':'4h','Через 6 часов':'6h'};
-              var sel = (states['input_select.outfit_offset'] || {}).state || 'Сейчас';
-              var d = (entity.attributes.forecast || {})[map[sel] || 'now'];
+              var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+              var fc = entity.attributes.forecast || {};
+              var d = fc[sel] || fc['now'];
               var g = {
                 hot: 'linear-gradient(135deg,#f59e0b,#ef4444)',
                 warm: 'linear-gradient(135deg,#34d399,#059669)',
@@ -97,7 +98,7 @@ cards:
         advice:
           - justify-self: center
           - text-align: center
-          - font-size: 24px
+          - font-size: 16px
           - font-weight: 600
           - opacity: 0.95
           - white-space: normal
@@ -105,7 +106,7 @@ cards:
         day_advice:
           - justify-self: center
           - text-align: center
-          - font-size: 18px
+          - font-size: 16px
           - font-weight: 500
           - opacity: 0.9
           - font-style: italic
@@ -126,16 +127,16 @@ cards:
           service: input_select.select_option
           service_data:
             entity_id: input_select.outfit_offset
-            option: Сейчас
+            option: 'now'
         styles:
           card:
-            - padding: 10px 4px
+            - padding: 4px 4px
             - font-size: 13px
-            - border-radius: 14px
+            - border-radius: 8px
             - background: >
-                [[[ return entity.state === 'Сейчас' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+                [[[ return entity.state === 'now' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
             - color: >
-                [[[ return entity.state === 'Сейчас' ? 'white' : 'var(--primary-text-color)'; ]]]
+                [[[ return entity.state === 'now' ? 'white' : 'var(--primary-text-color)'; ]]]
       - type: custom:button-card
         name: Через 2 часа
         entity: input_select.outfit_offset
@@ -145,16 +146,16 @@ cards:
           service: input_select.select_option
           service_data:
             entity_id: input_select.outfit_offset
-            option: Через 2 часа
+            option: '2h'
         styles:
           card:
-            - padding: 10px 4px
+            - padding: 4px 4px
             - font-size: 13px
-            - border-radius: 14px
+            - border-radius: 8px
             - background: >
-                [[[ return entity.state === 'Через 2 часа' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+                [[[ return entity.state === '2h' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
             - color: >
-                [[[ return entity.state === 'Через 2 часа' ? 'white' : 'var(--primary-text-color)'; ]]]
+                [[[ return entity.state === '2h' ? 'white' : 'var(--primary-text-color)'; ]]]
       - type: custom:button-card
         name: Через 4 часа
         entity: input_select.outfit_offset
@@ -164,16 +165,16 @@ cards:
           service: input_select.select_option
           service_data:
             entity_id: input_select.outfit_offset
-            option: Через 4 часа
+            option: '4h'
         styles:
           card:
-            - padding: 10px 4px
+            - padding: 4px 4px
             - font-size: 13px
-            - border-radius: 14px
+            - border-radius: 8px
             - background: >
-                [[[ return entity.state === 'Через 4 часа' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+                [[[ return entity.state === '4h' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
             - color: >
-                [[[ return entity.state === 'Через 4 часа' ? 'white' : 'var(--primary-text-color)'; ]]]
+                [[[ return entity.state === '4h' ? 'white' : 'var(--primary-text-color)'; ]]]
       - type: custom:button-card
         name: Через 6 часов
         entity: input_select.outfit_offset
@@ -183,20 +184,39 @@ cards:
           service: input_select.select_option
           service_data:
             entity_id: input_select.outfit_offset
-            option: Через 6 часов
+            option: '6h'
         styles:
           card:
-            - padding: 10px 4px
+            - padding: 4px 4px
             - font-size: 13px
-            - border-radius: 14px
+            - border-radius: 8px
             - background: >
-                [[[ return entity.state === 'Через 6 часов' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+                [[[ return entity.state === '6h' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
             - color: >
-                [[[ return entity.state === 'Через 6 часов' ? 'white' : 'var(--primary-text-color)'; ]]]
+                [[[ return entity.state === '6h' ? 'white' : 'var(--primary-text-color)'; ]]]
+      - type: custom:button-card
+        name: Через 8 часов
+        entity: input_select.outfit_offset
+        show_icon: false
+        tap_action:
+          action: call-service
+          service: input_select.select_option
+          service_data:
+            entity_id: input_select.outfit_offset
+            option: '8h'
+        styles:
+          card:
+            - padding: 4px 4px
+            - font-size: 13px
+            - border-radius: 8px
+            - background: >
+                [[[ return entity.state === '8h' ? 'var(--primary-color)' : 'var(--card-background-color)'; ]]]
+            - color: >
+                [[[ return entity.state === '8h' ? 'white' : 'var(--primary-text-color)'; ]]]
   - type: weather-forecast
     entity: weather.forecast_home_assistant
     forecast_type: hourly
     show_current: true
-    secondary_info_attribute: null
+    secondary_info_attribute: wind_speed
     tap_action:
-      action: none
+      action: more-info

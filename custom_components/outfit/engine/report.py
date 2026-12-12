@@ -30,9 +30,9 @@ from .scenes import (
     is_daytime,
     select_scene,
 )
-from .weather import DEFAULT_TOLERANCE, WeatherPoint, select_nearest
+from .weather import DEFAULT_TOLERANCE, WeatherPoint, from_celsius, select_nearest
 
-HORIZONS: tuple[tuple[str, int], ...] = (("now", 0), ("2h", 2), ("4h", 4), ("6h", 6))
+HORIZONS: tuple[tuple[str, int], ...] = (("now", 0), ("2h", 2), ("4h", 4), ("6h", 6), ("8h", 8))
 WARNING_WINDOW_HOURS = 12
 
 
@@ -44,7 +44,8 @@ class OutfitSlot:
     available: bool
     point_time: datetime | None = None
     temperature_c: float | None = None
-    feels: int | None = None
+    feels: int | None = None          # whole degrees in `unit` (what the user sees)
+    unit: str = "°C"
     feels_method: FeelsMethod = FeelsMethod.UNAVAILABLE
     category: Category | None = None
     sky: str | None = None
@@ -68,6 +69,7 @@ class OutfitSlot:
             "time": self.point_time.isoformat() if self.point_time else None,
             "temperature": None if self.temperature_c is None else round(self.temperature_c, 1),
             "feels": self.feels,
+            "unit": self.unit,
             "feels_method": str(self.feels_method),
             "category": str(self.category) if self.category else None,
             "sky": self.sky,
@@ -100,26 +102,33 @@ def _compute_slot(
     sun: SunInfo,
     thresholds: Thresholds,
     lang: str,
+    unit: str,
+    use_provided: bool,
 ) -> OutfitSlot:
     target = now + timedelta(hours=hours)
     if point is None:
         return OutfitSlot(key, hours, target, False)
 
-    provided = provided_override if provided_override is not None else point.apparent_c
+    provided = None
+    if use_provided:
+        provided = provided_override if provided_override is not None else point.apparent_c
     result = resolve_apparent(provided, point.temperature_c, point.humidity, point.wind_ms)
     if result.value is None:
         return OutfitSlot(
             key, hours, target, False, point.time, point.temperature_c, feels_method=FeelsMethod.UNAVAILABLE
         )
 
-    feels = round_half_up(result.value)  # ONE value for classification and display
+    # ONE value for classification and display: whole degrees in the USER's unit.
+    feels = round_half_up(from_celsius(result.value, unit))
+    # Clothing/shoe/ice rules are defined in whole °C regardless of display unit.
+    feels_c = round_half_up(result.value)
     category = classify(feels, thresholds)
     sky = classify_sky(point.condition, is_daytime(target, now, sun))
     scene = select_scene(str(category), sky)
     acc = SCENE_ACCESSORIES[scene.scene_id]
     wind_kmh = (point.wind_ms or 0.0) * 3.6
     wlevel = wind_level(point.wind_ms)
-    ice = feels <= 1 and sky in (SKY_RAIN, SKY_SNOW)
+    ice = feels_c <= 1 and sky in (SKY_RAIN, SKY_SNOW)
     return OutfitSlot(
         key=key,
         hours=hours,
@@ -128,6 +137,7 @@ def _compute_slot(
         point_time=point.time,
         temperature_c=point.temperature_c,
         feels=feels,
+        unit=unit,
         feels_method=result.method,
         category=category,
         sky=sky,
@@ -137,12 +147,12 @@ def _compute_slot(
         scene_fallback=scene.fallback_used,
         accessories=acc,
         clothing=CLOTHING[category],
-        body=body_layer(feels, category, sky),
-        shoes=shoes(feels, sky),
+        body=body_layer(feels_c, category, sky),
+        shoes=shoes(feels_c, sky),
         wind_level=wlevel,
         ice=ice,
         windy=wind_kmh >= STRONG_WIND_KMH,
-        advice=build_advice(feels, sky, wlevel, acc, ice, lang),
+        advice=build_advice(feels, sky, wlevel, acc, ice, lang, unit),
     )
 
 
@@ -181,7 +191,10 @@ def build_report(
     language: str = "ru",
     tolerance: timedelta = DEFAULT_TOLERANCE,
     fields: dict[str, bool] | None = None,
+    unit: str = "°C",
+    use_provided: bool = True,
 ) -> OutfitReport:
+    """`thresholds` must be expressed in `unit`. use_provided=False forces Steadman."""
     slots: dict[str, OutfitSlot] = {}
     for key, hours in HORIZONS:
         if hours == 0:
@@ -189,5 +202,7 @@ def build_report(
         else:
             point = select_nearest(forecast, now + timedelta(hours=hours), tolerance)
             override = None
-        slots[key] = _compute_slot(key, hours, now, point, override, sun, thresholds, language)
+        slots[key] = _compute_slot(
+            key, hours, now, point, override, sun, thresholds, language, unit, use_provided
+        )
     return OutfitReport(slots, _day_advice(now, forecast, language), fields or {})

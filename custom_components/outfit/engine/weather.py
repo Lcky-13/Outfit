@@ -43,6 +43,11 @@ def to_celsius(value: Any, unit: str | None) -> float | None:
     return None
 
 
+def from_celsius(value: float, unit: str | None) -> float:
+    """°C -> the user's display unit (°C or °F)."""
+    return value * 9.0 / 5.0 + 32.0 if unit in ("°F", "F") else value
+
+
 def to_ms(value: Any, unit: str | None) -> float | None:
     number = to_float(value)
     if number is None:

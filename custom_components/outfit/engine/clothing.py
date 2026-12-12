@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from .scenes import SKY_RAIN, SKY_SNOW
+from .weather import from_celsius, to_celsius
 
 
 class Category(StrEnum):
@@ -19,7 +20,7 @@ class Category(StrEnum):
 
 @dataclass(frozen=True)
 class Thresholds:
-    """Integer °C boundaries applied to the ROUNDED feels-like temperature.
+    """Whole-degree boundaries (in the user's temperature unit) applied to the ROUNDED feels-like.
 
     hot  : feels >= hot_min            (default 25)
     warm : warm_min <= feels < hot_min (default 18)
@@ -45,6 +46,28 @@ class Thresholds:
 
     def is_valid(self) -> bool:
         return not self.errors()
+
+
+DEFAULT_THRESHOLDS = {
+    "°C": (25, 18, 10, 0, -6),
+    "°F": (77, 64, 50, 32, 21),   # same limits in whole °F (frost: -6 °C = 21.2 °F)
+}
+
+
+def default_thresholds(unit: str) -> Thresholds:
+    return Thresholds(*DEFAULT_THRESHOLDS.get(unit, DEFAULT_THRESHOLDS["°C"]))
+
+
+def convert_thresholds(t: Thresholds, from_unit: str, to_unit: str) -> Thresholds:
+    """Re-express stored thresholds in another unit (whole degrees); defaults if that breaks them."""
+    if from_unit == to_unit:
+        return t
+    values = [
+        round_half_up(from_celsius(to_celsius(v, from_unit) or 0.0, to_unit))
+        for v in (t.hot_min, t.warm_min, t.cool_min, t.cold_min, t.frost_max)
+    ]
+    converted = Thresholds(*values)
+    return converted if converted.is_valid() else default_thresholds(to_unit)
 
 
 def round_half_up(value: float) -> int:
@@ -123,7 +146,7 @@ STRONG_WIND_KMH = 30.0
 
 TEXTS = {
     "ru": {
-        "feels": "Ощущается как {n}°.",
+        "feels": "Ощущается как {n}{u}.",
         "sky": {"sun": "Ясно", "cloudy": "Облачно", "rain": "Дождь", "snow": "Снег"},
         "wind": {"calm": "Безветренно", "moderate": "Умеренный ветер", "strong": "Сильный ветер"},
         "umbrella": "Возьми зонт.",
@@ -135,7 +158,7 @@ TEXTS = {
         "day_wind": "Ожидается сильный ветер.",
     },
     "en": {
-        "feels": "Feels like {n}°.",
+        "feels": "Feels like {n}{u}.",
         "sky": {"sun": "Clear", "cloudy": "Cloudy", "rain": "Rain", "snow": "Snow"},
         "wind": {"calm": "Calm", "moderate": "Moderate wind", "strong": "Strong wind"},
         "umbrella": "Take an umbrella.",
@@ -153,9 +176,11 @@ def _texts(lang: str) -> dict:
     return TEXTS.get(lang, TEXTS["en"])
 
 
-def build_advice(feels: int, sky: str, wind: str, accessories: tuple[str, ...], ice: bool, lang: str) -> str:
+def build_advice(
+    feels: int, sky: str, wind: str, accessories: tuple[str, ...], ice: bool, lang: str, unit: str = "°C"
+) -> str:
     t = _texts(lang)
-    parts = [t["feels"].format(n=feels), f"{t['sky'][sky]}.", f"{t['wind'][wind]}."]
+    parts = [t["feels"].format(n=feels, u=unit), f"{t['sky'][sky]}.", f"{t['wind'][wind]}."]
     if "umbrella" in accessories:
         parts.append(t["umbrella"])
     if ice:
