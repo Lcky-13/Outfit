@@ -12,12 +12,13 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .const import DOMAIN
 
 OFFSET_OPTIONS = ["now", "2h", "4h", "6h", "8h"]  # same keys as the `forecast` attribute
+OFFSET_UNIQUE_SUFFIX = "offset"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     # Fixed, language-independent id: select.outfit_offset
     er.async_get(hass).async_get_or_create(
-        "select", DOMAIN, f"{entry.entry_id}_offset", config_entry=entry, suggested_object_id="outfit_offset"
+        "select", DOMAIN, f"{entry.entry_id}_{OFFSET_UNIQUE_SUFFIX}", config_entry=entry, suggested_object_id="outfit_offset"
     )
     async_add_entities([OutfitOffsetSelect(entry)])
 
@@ -31,7 +32,7 @@ class OutfitOffsetSelect(SelectEntity, RestoreEntity):
     _attr_should_poll = False
 
     def __init__(self, entry: ConfigEntry) -> None:
-        self._attr_unique_id = f"{entry.entry_id}_offset"
+        self._attr_unique_id = f"{entry.entry_id}_{OFFSET_UNIQUE_SUFFIX}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)}, name="Outfit", manufacturer="Outfit",
             entry_type=DeviceEntryType.SERVICE,

@@ -10,6 +10,7 @@ from homeassistant.components.weather import WeatherEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
@@ -20,7 +21,7 @@ from .engine import (
     OutfitReport, SunInfo, Thresholds, build_report, convert_thresholds, default_thresholds,
     point_from_forecast_item, point_from_state,
 )
-from .engine.providers import detect_fields
+from .engine.providers import SUPPORTED_PLATFORM, WeatherCandidate, choose_source, detect_fields
 from .engine.weather import WeatherUnits, parse_time
 
 _LOGGER = logging.getLogger(__name__)
@@ -35,6 +36,16 @@ def user_unit(hass: HomeAssistant) -> str:
     return str(hass.config.units.temperature_unit)
 
 
+def resolve_source(hass: HomeAssistant, legacy: str | None = None) -> str | None:
+    """Find the Met.no weather entity automatically (no user selection)."""
+    candidates = [
+        WeatherCandidate(e.entity_id, e.unique_id, e.disabled_by is None)
+        for e in er.async_get(hass).entities.values()
+        if e.domain == "weather" and e.platform == SUPPORTED_PLATFORM
+    ]
+    return choose_source(candidates, legacy)
+
+
 def effective_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     unit = user_unit(hass)
     base = default_thresholds(unit)
@@ -46,6 +57,13 @@ def effective_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     }
     cfg.update(entry.data)
     cfg.update(entry.options)
+    # Language is not a setting: texts follow the Home Assistant language.
+    cfg[CONF_LANGUAGE] = default_language(hass)
+    # Weather entity: the user's choice; if none was stored (or it no longer exists) fall back to
+    # the auto-detected Met.no entity.
+    stored = cfg.get(CONF_WEATHER_SOURCE)
+    exists = bool(stored) and (hass.states.get(stored) is not None or er.async_get(hass).async_get(stored) is not None)
+    cfg[CONF_WEATHER_SOURCE] = stored if exists else resolve_source(hass, stored)
     return cfg
 
 
@@ -98,6 +116,8 @@ class OutfitCoordinator(DataUpdateCoordinator[OutfitReport]):
     async def _async_update_data(self) -> OutfitReport:
         cfg = self.config
         source_id = cfg[CONF_WEATHER_SOURCE]
+        if source_id is None:
+            raise UpdateFailed("No Met.no weather entity found (install the Met.no integration)")
         source = self.hass.states.get(source_id)
         if source is None or source.state in _BAD:
             raise UpdateFailed(f"Weather source {source_id} is unavailable")

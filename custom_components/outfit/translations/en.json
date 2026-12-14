@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Outfit",
-        "description": "Pick the Met.no weather entity, the language of the advice texts and the feels-like thresholds (whole degrees, in your Home Assistant temperature unit).",
+        "description": "Pick the Met.no weather entity (detected automatically) and the feels-like thresholds in whole degrees, in your Home Assistant temperature unit. Texts follow the Home Assistant language.",
         "data": {
           "weather_source": "Met.no weather entity",
-          "language": "Language of advice texts",
           "hot_min": "Hot from (≥)",
           "warm_min": "Warm from (≥)",
           "cool_min": "Cool from (≥)",
@@ -25,17 +24,18 @@
       "thresholds_invalid": "Thresholds must descend (hot > warm > cool > cold) and 'Frost up to' must be at least 2 below 'Cold from'."
     },
     "abort": {
-      "already_configured": "Outfit is already configured."
+      "already_configured": "Outfit is already configured.",
+      "no_met_source": "No Met.no weather entity found. Add the standard Met.no integration first.",
+      "no_hourly_forecast": "The Met.no weather entity provides no hourly forecast."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Outfit",
-        "description": "Pick the Met.no weather entity, the language of the advice texts and the feels-like thresholds (whole degrees, in your Home Assistant temperature unit).",
+        "description": "Pick the Met.no weather entity (detected automatically) and the feels-like thresholds in whole degrees, in your Home Assistant temperature unit. Texts follow the Home Assistant language.",
         "data": {
           "weather_source": "Met.no weather entity",
-          "language": "Language of advice texts",
           "hot_min": "Hot from (≥)",
           "warm_min": "Warm from (≥)",
           "cool_min": "Cool from (≥)",
@@ -52,14 +52,6 @@
       "entity_unavailable": "Entity is missing or unavailable.",
       "no_hourly_forecast": "This entity has no hourly forecast.",
       "thresholds_invalid": "Thresholds must descend (hot > warm > cool > cold) and 'Frost up to' must be at least 2 below 'Cold from'."
-    }
-  },
-  "selector": {
-    "language": {
-      "options": {
-        "ru": "Русский",
-        "en": "English"
-      }
     }
   },
   "entity": {

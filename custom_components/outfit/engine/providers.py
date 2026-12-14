@@ -1,6 +1,7 @@
 """Supported weather source (v1: Met.no) and runtime field detection."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
 SUPPORTED_PLATFORM = "met"  # HA core Met.no integration; feels-like is always calculated (Steadman)
@@ -23,3 +24,27 @@ def detect_fields(attrs: Mapping[str, Any], forecast_items: Sequence[Mapping[str
         "forecast_wind_speed": has(first, "wind_speed"),
         "forecast_precipitation_probability": has(first, "precipitation_probability"),
     }
+
+
+@dataclass(frozen=True)
+class WeatherCandidate:
+    """A weather entity registered by the Met.no integration."""
+
+    entity_id: str
+    unique_id: str | None = None
+    enabled: bool = True
+
+
+def _is_hourly_variant(c: WeatherCandidate) -> bool:
+    return "hourly" in (c.unique_id or "").lower() or c.entity_id.endswith("_hourly")
+
+
+def choose_source(candidates: Sequence[WeatherCandidate], legacy: str | None = None) -> str | None:
+    """Pick the Met.no weather entity automatically.
+
+    Enabled entities only; the main (non-"hourly" variant) entity first, then alphabetical,
+    so the choice is deterministic. `legacy` (an id stored by older versions) is used only
+    when no Met.no entity can be found.
+    """
+    pool = sorted((c for c in candidates if c.enabled), key=lambda c: (_is_hourly_variant(c), c.entity_id))
+    return pool[0].entity_id if pool else legacy

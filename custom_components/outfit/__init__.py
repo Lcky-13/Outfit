@@ -9,7 +9,9 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 
-from .const import CONF_IDS_NORMALIZED, CONF_WEATHER_SOURCE, DOMAIN, SCENES_URL, entity_id_for
+from .const import (
+    CONF_IDS_HANDLED, CONF_IDS_NORMALIZED, CONF_WEATHER_SOURCE, DOMAIN, SCENES_URL, entity_id_for,
+)
 from .coordinator import OutfitCoordinator, effective_config
 
 PLATFORMS = ["sensor", "select"]
@@ -38,9 +40,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     def _source_changed(_event) -> None:
         hass.async_create_task(coordinator.async_request_refresh())
 
-    entry.async_on_unload(
-        async_track_state_change_event(hass, [cfg[CONF_WEATHER_SOURCE]], _source_changed)
-    )
+    if cfg[CONF_WEATHER_SOURCE]:
+        entry.async_on_unload(
+            async_track_state_change_event(hass, [cfg[CONF_WEATHER_SOURCE]], _source_changed)
+        )
     entry.async_on_unload(entry.add_update_listener(_reload_on_update))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _normalize_entity_ids_once(hass, entry)
@@ -48,23 +51,35 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 def _normalize_entity_ids_once(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """One-time: give entities created by older versions their stable ids (sensor.outfit_<key>).
+    """Give every Outfit entity its stable id (sensor.outfit_<key>, select.outfit_offset) once.
 
-    Runs once per config entry (flag in entry data), so a later manual rename by the
-    user is never overwritten.
+    Per key, so entities added by a later version (e.g. the offset select) are fixed too,
+    while a manual rename done after the first fix is never overwritten.
     """
-    if entry.data.get(CONF_IDS_NORMALIZED):
-        return
+    from .engine.ids import plan_id_fixes
+    from .select import OFFSET_UNIQUE_SUFFIX
     from .sensor import DESCRIPTIONS
 
     registry = er.async_get(hass)
-    for description in DESCRIPTIONS:
-        current = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{description.key}")
-        wanted = entity_id_for(description.key)
-        if current and current != wanted and registry.async_get(wanted) is None:
-            registry.async_update_entity(current, new_entity_id=wanted)
-    hass.data[DOMAIN].setdefault(_SKIP_RELOAD, set()).add(entry.entry_id)
-    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_IDS_NORMALIZED: True})
+    layout = {d.key: ("sensor", f"{entry.entry_id}_{d.key}", entity_id_for(d.key)) for d in DESCRIPTIONS}
+    layout["offset"] = ("select", f"{entry.entry_id}_{OFFSET_UNIQUE_SUFFIX}", "select.outfit_offset")
+
+    handled = set(entry.data.get(CONF_IDS_HANDLED, []))
+    if entry.data.get(CONF_IDS_NORMALIZED):  # older version already normalised all sensors
+        handled |= {k for k, (domain, _u, _t) in layout.items() if domain == "sensor"}
+
+    current = {k: registry.async_get_entity_id(domain, DOMAIN, uid) for k, (domain, uid, _t) in layout.items()}
+    renames, done = plan_id_fixes(
+        {k: t for k, (_d, _u, t) in layout.items()}, current, handled,
+        lambda entity_id: registry.async_get(entity_id) is not None,
+    )
+    for old_id, new_id in renames:
+        registry.async_update_entity(old_id, new_entity_id=new_id)
+    if done - handled:
+        hass.data[DOMAIN].setdefault(_SKIP_RELOAD, set()).add(entry.entry_id)
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_IDS_HANDLED: sorted(handled | done)}
+        )
 
 
 async def _reload_on_update(hass: HomeAssistant, entry: ConfigEntry) -> None:

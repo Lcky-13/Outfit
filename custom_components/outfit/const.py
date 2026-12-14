@@ -13,7 +13,8 @@ CONF_WARM_MIN = "warm_min"
 CONF_COOL_MIN = "cool_min"
 CONF_COLD_MIN = "cold_min"
 CONF_FROST_MAX = "frost_max"
-CONF_IDS_NORMALIZED = "ids_normalized"   # one-time entity_id normalisation done
+CONF_IDS_NORMALIZED = "ids_normalized"   # legacy flag (older versions: all sensors were normalised)
+CONF_IDS_HANDLED = "ids_handled_keys"    # keys whose entity_id was already normalised once
 
 LANGUAGES = ("ru", "en")
 UPDATE_INTERVAL = timedelta(minutes=15)

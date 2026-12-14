@@ -1,4 +1,7 @@
-"""Config flow + options flow (Met.no source, language, thresholds)."""
+"""Config flow + options flow: Met.no weather entity and the six temperature thresholds.
+
+The language is not a setting: texts follow the Home Assistant language.
+"""
 from __future__ import annotations
 
 from typing import Any
@@ -11,11 +14,11 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
 from .const import (
-    CONF_COLD_MIN, CONF_COOL_MIN, CONF_FROST_MAX, CONF_HOT_MIN, CONF_LANGUAGE, CONF_THRESHOLD_UNIT,
-    CONF_WARM_MIN, CONF_WEATHER_SOURCE, DOMAIN, LANGUAGES,
+    CONF_COLD_MIN, CONF_COOL_MIN, CONF_FROST_MAX, CONF_HOT_MIN, CONF_THRESHOLD_UNIT,
+    CONF_WARM_MIN, CONF_WEATHER_SOURCE, DOMAIN,
 )
-from .coordinator import default_language, effective_config, thresholds_for, user_unit
-from .engine import Thresholds
+from .coordinator import effective_config, resolve_source, thresholds_for, user_unit
+from .engine import Thresholds, default_thresholds
 
 _BAD = ("unavailable", "unknown")
 _THRESHOLD_KEYS = (CONF_HOT_MIN, CONF_WARM_MIN, CONF_COOL_MIN, CONF_COLD_MIN, CONF_FROST_MAX)
@@ -29,22 +32,21 @@ def _num(unit: str) -> selector.NumberSelector:
     )
 
 
-def _schema(d: dict[str, Any], unit: str) -> vol.Schema:
-    source_default = d.get(CONF_WEATHER_SOURCE, vol.UNDEFINED)
+def _schema(values: dict[str, Any], unit: str) -> vol.Schema:
     return vol.Schema(
         {
-            vol.Required(CONF_WEATHER_SOURCE, default=source_default): selector.EntitySelector(
+            # v1: Met.no entities only; the auto-detected one is pre-selected.
+            vol.Required(CONF_WEATHER_SOURCE, default=values[CONF_WEATHER_SOURCE]): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="weather", integration="met")
             ),
-            vol.Required(CONF_LANGUAGE, default=d[CONF_LANGUAGE]): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=list(LANGUAGES), translation_key="language",
-                    mode=selector.SelectSelectorMode.DROPDOWN,
-                )
-            ),
-            **{vol.Required(k, default=d[k]): _num(unit) for k in _THRESHOLD_KEYS},
+            **{vol.Required(k, default=values[k]): _num(unit) for k in _THRESHOLD_KEYS},
         }
     )
+
+
+def _defaults(unit: str) -> dict[str, int]:
+    t = default_thresholds(unit)
+    return dict(zip(_THRESHOLD_KEYS, (t.hot_min, t.warm_min, t.cool_min, t.cold_min, t.frost_max)))
 
 
 def _validate(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str, str]:
@@ -60,9 +62,8 @@ def _validate(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str, str]
 
 
 def _clean(user_input: dict[str, Any], unit: str) -> dict[str, Any]:
-    out = dict(user_input)
-    for k in _THRESHOLD_KEYS:
-        out[k] = int(out[k])
+    out: dict[str, Any] = {CONF_WEATHER_SOURCE: user_input[CONF_WEATHER_SOURCE]}
+    out.update({k: int(user_input[k]) for k in _THRESHOLD_KEYS})
     out[CONF_THRESHOLD_UNIT] = unit  # thresholds are stored together with their unit
     return out
 
@@ -73,18 +74,21 @@ class OutfitConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
+
+        source = resolve_source(self.hass)
+        if source is None:
+            return self.async_abort(reason="no_met_source")
+
         unit = user_unit(self.hass)
+        values: dict[str, Any] = {CONF_WEATHER_SOURCE: source, **_defaults(unit)}
         errors: dict[str, str] = {}
-        defaults = {
-            CONF_LANGUAGE: default_language(self.hass),
-            **{k: v for k, v in zip(_THRESHOLD_KEYS, _default_values(unit))},
-        }
         if user_input is not None:
             errors = _validate(self.hass, user_input)
             if not errors:
                 return self.async_create_entry(title="Outfit", data=_clean(user_input, unit))
-            defaults.update(user_input)
-        return self.async_show_form(step_id="user", data_schema=_schema(defaults, unit), errors=errors)
+            values.update({CONF_WEATHER_SOURCE: user_input[CONF_WEATHER_SOURCE],
+                           **{k: int(user_input[k]) for k in _THRESHOLD_KEYS}})
+        return self.async_show_form(step_id="user", data_schema=_schema(values, unit), errors=errors)
 
     @staticmethod
     @callback
@@ -92,23 +96,20 @@ class OutfitConfigFlow(ConfigFlow, domain=DOMAIN):
         return OutfitOptionsFlow()
 
 
-def _default_values(unit: str) -> tuple[int, ...]:
-    from .engine import default_thresholds
-
-    t = default_thresholds(unit)
-    return (t.hot_min, t.warm_min, t.cool_min, t.cold_min, t.frost_max)
-
-
 class OutfitOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         unit = user_unit(self.hass)
+        cfg = effective_config(self.hass, self.config_entry)
+        shown = thresholds_for(cfg, unit)  # in the CURRENT unit (converted if the unit system changed)
+        values: dict[str, Any] = {
+            CONF_WEATHER_SOURCE: cfg[CONF_WEATHER_SOURCE] or "",
+            **dict(zip(_THRESHOLD_KEYS, (shown.hot_min, shown.warm_min, shown.cool_min, shown.cold_min, shown.frost_max))),
+        }
         errors: dict[str, str] = {}
-        current = effective_config(self.hass, self.config_entry)
-        shown = thresholds_for(current, unit)  # shown in the CURRENT unit, converted if the unit changed
-        current.update(zip(_THRESHOLD_KEYS, (shown.hot_min, shown.warm_min, shown.cool_min, shown.cold_min, shown.frost_max)))
         if user_input is not None:
             errors = _validate(self.hass, user_input)
             if not errors:
                 return self.async_create_entry(title="", data=_clean(user_input, unit))
-            current.update(user_input)
-        return self.async_show_form(step_id="init", data_schema=_schema(current, unit), errors=errors)
+            values.update({CONF_WEATHER_SOURCE: user_input[CONF_WEATHER_SOURCE],
+                           **{k: int(user_input[k]) for k in _THRESHOLD_KEYS}})
+        return self.async_show_form(step_id="init", data_schema=_schema(values, unit), errors=errors)
