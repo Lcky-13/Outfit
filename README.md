@@ -43,8 +43,7 @@ Entity ids are **fixed** and do not depend on the Home Assistant language:
 Upgrading from an older build renames existing entities to these ids once (later manual renames are kept).
 
 ## Lovelace card
-`examples/outfit_card.en.yaml` (English) or `examples/outfit_card.ru.yaml` (Russian) — requires HACS `button-card` and the helper from
-`examples/outfit_offset_helper.yaml` (`input_select.outfit_offset`, options `now/2h/4h/6h/8h`, shared by both cards).
+`examples/outfit_card.en.yaml` (English) or `examples/outfit_card.ru.yaml` (Russian) — requires HACS `button-card`. The now/+2/+4/+6/+8 h switch is a `select.outfit_offset` entity created by the integration (the choice survives restarts).
 Replace `weather.forecast_home_assistant` in the last card with your Met.no entity.
 
 ## Scenes

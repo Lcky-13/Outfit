@@ -181,6 +181,18 @@
           "unavailable": "Unavailable"
         }
       }
+    },
+    "select": {
+      "offset": {
+        "name": "Forecast offset",
+        "state": {
+          "now": "Now",
+          "2h": "+2 hours",
+          "4h": "+4 hours",
+          "6h": "+6 hours",
+          "8h": "+8 hours"
+        }
+      }
     }
   }
 }

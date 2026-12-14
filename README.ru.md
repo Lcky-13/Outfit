@@ -40,8 +40,7 @@ Entity_id **фиксированные** и не зависят от языка 
 При обновлении со старой сборки существующие сущности один раз переименовываются в эти id (ручные переименования потом сохраняются).
 
 ## Карточка Lovelace
-`examples/outfit_card.ru.yaml` (русская) или `examples/outfit_card.en.yaml` (английская). Нужны HACS `button-card` и helper из
-`examples/outfit_offset_helper.yaml` (`input_select.outfit_offset`, варианты `now/2h/4h/6h/8h` — общий для обеих карточек).
+`examples/outfit_card.ru.yaml` (русская) или `examples/outfit_card.en.yaml` (английская). Нужна HACS `button-card`. Переключатель «сейчас / +2 / +4 / +6 / +8 ч» — сущность `select.outfit_offset`, её создаёт сама интеграция (выбор сохраняется после перезапуска).
 В последней карточке замените `weather.forecast_home_assistant` на свою сущность Met.no.
 
 ## Сцены

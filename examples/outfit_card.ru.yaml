@@ -1,6 +1,6 @@
 # Outfit card (RU) — для интеграции Outfit.
 # 1) Сущность sensor.outfit_recommendation фиксирована (не зависит от языка HA).
-# 2) Нужен input_select.outfit_offset — см. outfit_offset_helper.yaml (общий для RU и EN).
+# 2) Переключатель select.outfit_offset создаёт сама интеграция — ничего добавлять не нужно.
 # 3) Замените weather.forecast_home_assistant на вашу сущность Met.no.
 # 4) Нужна HACS-карточка button-card.
 type: vertical-stack
@@ -8,7 +8,7 @@ cards:
   - type: custom:button-card
     entity: sensor.outfit_recommendation
     triggers_update:
-      - input_select.outfit_offset
+      - select.outfit_offset
     show_name: false
     show_state: false
     show_icon: false
@@ -17,7 +17,7 @@ cards:
     custom_fields:
       figure: |
         [[[
-          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var sel = (states['select.outfit_offset'] || {}).state || 'now';
           var fc = entity.attributes.forecast || {};
           var d = fc[sel] || fc['now'];
           if (!d || !d.available || !d.scene_file)
@@ -27,7 +27,7 @@ cards:
         ]]]
       advice: |
         [[[
-          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var sel = (states['select.outfit_offset'] || {}).state || 'now';
           var fc = entity.attributes.forecast || {};
           var d = fc[sel] || fc['now'];
           return d && d.advice ? d.advice : 'Недостаточно данных для рекомендации.';
@@ -38,7 +38,7 @@ cards:
         ]]]
       chips: |
         [[[
-          var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+          var sel = (states['select.outfit_offset'] || {}).state || 'now';
           var fc = entity.attributes.forecast || {};
           var d = fc[sel] || fc['now'];
           if (!d || !d.available) return '';
@@ -61,12 +61,12 @@ cards:
     styles:
       card:
         - height: 450px
-        - border-radius: 8px
+        - border-radius: 12px
         - padding: 16px
         - color: white
         - background: |
             [[[
-              var sel = (states['input_select.outfit_offset'] || {}).state || 'now';
+              var sel = (states['select.outfit_offset'] || {}).state || 'now';
               var fc = entity.attributes.forecast || {};
               var d = fc[sel] || fc['now'];
               var g = {
@@ -120,13 +120,13 @@ cards:
     cards:
       - type: custom:button-card
         name: Сейчас
-        entity: input_select.outfit_offset
+        entity: select.outfit_offset
         show_icon: false
         tap_action:
           action: call-service
-          service: input_select.select_option
+          service: select.select_option
           service_data:
-            entity_id: input_select.outfit_offset
+            entity_id: select.outfit_offset
             option: 'now'
         styles:
           card:
@@ -138,14 +138,14 @@ cards:
             - color: >
                 [[[ return entity.state === 'now' ? 'white' : 'var(--primary-text-color)'; ]]]
       - type: custom:button-card
-        name: Через 2 часа
-        entity: input_select.outfit_offset
+        name: +2 часа
+        entity: select.outfit_offset
         show_icon: false
         tap_action:
           action: call-service
-          service: input_select.select_option
+          service: select.select_option
           service_data:
-            entity_id: input_select.outfit_offset
+            entity_id: select.outfit_offset
             option: '2h'
         styles:
           card:
@@ -157,14 +157,14 @@ cards:
             - color: >
                 [[[ return entity.state === '2h' ? 'white' : 'var(--primary-text-color)'; ]]]
       - type: custom:button-card
-        name: Через 4 часа
-        entity: input_select.outfit_offset
+        name: +4 часа
+        entity: select.outfit_offset
         show_icon: false
         tap_action:
           action: call-service
-          service: input_select.select_option
+          service: select.select_option
           service_data:
-            entity_id: input_select.outfit_offset
+            entity_id: select.outfit_offset
             option: '4h'
         styles:
           card:
@@ -176,14 +176,14 @@ cards:
             - color: >
                 [[[ return entity.state === '4h' ? 'white' : 'var(--primary-text-color)'; ]]]
       - type: custom:button-card
-        name: Через 6 часов
-        entity: input_select.outfit_offset
+        name: +6 часов
+        entity: select.outfit_offset
         show_icon: false
         tap_action:
           action: call-service
-          service: input_select.select_option
+          service: select.select_option
           service_data:
-            entity_id: input_select.outfit_offset
+            entity_id: select.outfit_offset
             option: '6h'
         styles:
           card:
@@ -195,14 +195,14 @@ cards:
             - color: >
                 [[[ return entity.state === '6h' ? 'white' : 'var(--primary-text-color)'; ]]]
       - type: custom:button-card
-        name: Через 8 часов
-        entity: input_select.outfit_offset
+        name: +8 часов
+        entity: select.outfit_offset
         show_icon: false
         tap_action:
           action: call-service
-          service: input_select.select_option
+          service: select.select_option
           service_data:
-            entity_id: input_select.outfit_offset
+            entity_id: select.outfit_offset
             option: '8h'
         styles:
           card:
