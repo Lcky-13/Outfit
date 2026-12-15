@@ -117,15 +117,6 @@ The integration includes **20 SVG scenes** in the `custom_components/outfit/scen
 
 - Uncommon or missing weather and temperature combinations (for example, snow at +20 °C) automatically fall back to the nearest matching scene.
 
-## Development
-
-```bash
-pip install pytest
-pytest
-```
-
-The calculation engine (`custom_components/outfit/engine/`) does not import Home Assistant, so it is fully unit-tested.
-
 ## Support the Project
 
 > **☕ Support Development on Ko-fi**
