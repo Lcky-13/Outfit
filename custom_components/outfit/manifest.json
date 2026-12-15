@@ -1,13 +1,13 @@
 {
   "domain": "outfit",
   "name": "Outfit",
-  "codeowners": ["@YOUR_GITHUB_USER"],
+  "codeowners": ["@Lcky-13"],
   "config_flow": true,
   "dependencies": ["weather", "sun", "http"],
-  "documentation": "https://github.com/YOUR_GITHUB_USER/outfit",
+  "documentation": "https://github.com/Lcky-13/outfit",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/YOUR_GITHUB_USER/outfit/issues",
+  "issue_tracker": "https://github.com/Lcky-13/outfit/issues",
   "requirements": [],
   "version": "1.0.0"
 }
