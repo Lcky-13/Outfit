@@ -1,0 +1,190 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Outfit",
+        "description": "Pick the Met.no weather entity (detected automatically) and the feels-like thresholds in whole degrees, in your Home Assistant temperature unit. Texts follow the Home Assistant language.",
+        "data": {
+          "weather_source": "Met.no weather entity",
+          "hot_min": "Hot from (≥)",
+          "warm_min": "Warm from (≥)",
+          "cool_min": "Cool from (≥)",
+          "cold_min": "Cold from (≥)",
+          "frost_max": "Frost up to (≤)"
+        },
+        "data_description": {
+          "weather_source": "Feels-like is calculated (Steadman) from temperature, humidity and wind of this entity.",
+          "frost_max": "Very cold is everything between this value and 'Cold from'."
+        }
+      }
+    },
+    "error": {
+      "entity_unavailable": "Entity is missing or unavailable.",
+      "no_hourly_forecast": "This entity has no hourly forecast.",
+      "thresholds_invalid": "Thresholds must descend (hot > warm > cool > cold) and 'Frost up to' must be at least 2 below 'Cold from'."
+    },
+    "abort": {
+      "already_configured": "Outfit is already configured.",
+      "no_met_source": "No Met.no weather entity found. Add the standard Met.no integration first.",
+      "no_hourly_forecast": "The Met.no weather entity provides no hourly forecast."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Outfit",
+        "description": "Pick the Met.no weather entity (detected automatically) and the feels-like thresholds in whole degrees, in your Home Assistant temperature unit. Texts follow the Home Assistant language.",
+        "data": {
+          "weather_source": "Met.no weather entity",
+          "hot_min": "Hot from (≥)",
+          "warm_min": "Warm from (≥)",
+          "cool_min": "Cool from (≥)",
+          "cold_min": "Cold from (≥)",
+          "frost_max": "Frost up to (≤)"
+        },
+        "data_description": {
+          "weather_source": "Feels-like is calculated (Steadman) from temperature, humidity and wind of this entity.",
+          "frost_max": "Very cold is everything between this value and 'Cold from'."
+        }
+      }
+    },
+    "error": {
+      "entity_unavailable": "Entity is missing or unavailable.",
+      "no_hourly_forecast": "This entity has no hourly forecast.",
+      "thresholds_invalid": "Thresholds must descend (hot > warm > cool > cold) and 'Frost up to' must be at least 2 below 'Cold from'."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommendation": {
+        "name": "Clothing recommendation",
+        "state": {
+          "light": "Light clothes",
+          "tshirt": "T-shirt",
+          "hoodie": "Hoodie or light jacket",
+          "jacket": "Warm jacket",
+          "winter": "Winter set"
+        }
+      },
+      "temperature": {
+        "name": "Air temperature"
+      },
+      "feels_like": {
+        "name": "Feels like"
+      },
+      "category": {
+        "name": "Temperature category",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "condition": {
+        "name": "Sky condition",
+        "state": {
+          "sun": "Clear",
+          "cloudy": "Cloudy",
+          "rain": "Rain",
+          "snow": "Snow"
+        }
+      },
+      "scene": {
+        "name": "Scene"
+      },
+      "accessories": {
+        "name": "Accessories"
+      },
+      "feels_2h": {
+        "name": "Feels like in 2 hours"
+      },
+      "category_2h": {
+        "name": "Category in 2 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "feels_4h": {
+        "name": "Feels like in 4 hours"
+      },
+      "category_4h": {
+        "name": "Category in 4 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "feels_6h": {
+        "name": "Feels like in 6 hours"
+      },
+      "category_6h": {
+        "name": "Category in 6 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "feels_8h": {
+        "name": "Feels like in 8 hours"
+      },
+      "category_8h": {
+        "name": "Category in 8 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "sources": {
+        "name": "Weather source"
+      },
+      "feels_method": {
+        "name": "Feels-like method",
+        "state": {
+          "provided": "Provided by service",
+          "calculated": "Calculated (Steadman)",
+          "unavailable": "Unavailable"
+        }
+      },
+      "data_availability": {
+        "name": "Data availability",
+        "state": {
+          "complete": "Complete",
+          "partial": "Partial",
+          "unavailable": "Unavailable"
+        }
+      }
+    },
+    "select": {
+      "offset": {
+        "name": "Forecast offset",
+        "state": {
+          "now": "Now",
+          "2h": "+2 hours",
+          "4h": "+4 hours",
+          "6h": "+6 hours",
+          "8h": "+8 hours"
+        }
+      }
+    }
+  }
+}
