@@ -24,13 +24,11 @@
 
 ## Встановлення
 
-1. Натисніть кнопку нижче або додайте `https://github.com/Lcky-13/outfit` у HACS як власний репозиторій типу **Integration**.
+1. Натисніть кнопку нижче або додайте `https://github.com/Lcky-13/outfit` у HACS як користувацький репозиторій типу **Integration**.
 2. Завантажте **Outfit** і перезапустіть Home Assistant.
 3. Відкрийте **Налаштування → Пристрої та служби → Додати інтеграцію** та виберіть **Outfit**.
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Lcky-13&repository=Outfit&category=integration)
-
-[![Open your Home Assistant instance and show the dashboard of an app.](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=Outfit+%E2%80%94+Smart+Weather+Clothing+Advisor&repository_url=https%3A%2F%2Fgithub.com%2FLcky-13%2FOutfit)
 
 Встановлення вручну: завантажте `outfit.zip` з останнього релізу, розпакуйте в `/homeassistant/custom_components/outfit/` і перезапустіть.
 
@@ -39,7 +37,7 @@
 | Параметр | Опис |
 |---|---|
 | **Джерело прогнозу погоди** | Сутність Met.no, Open-Meteo або OpenWeatherMap з погодинним прогнозом. |
-| **Джерело відчутної температури** | Якщо сервіс надає відчутну температуру, використовується вона, інакше формула Стедмана за даними прогнозу. Met.no її не надає. |
+| **Джерело відчутної температури** | Якщо сервіс надає відчутну температуру, використовується вона, інакше — формула Стедмана за даними прогнозу. Met.no її не надає. |
 | **Персонаж** | Хлопець, дівчина або пара. |
 | **Пороги** | Межі шести категорій у вашій системі одиниць. |
 
@@ -51,7 +49,7 @@
 2. Покладіть їх у `/homeassistant/www/outfit_scenes/` (папку створює інтеграція), точно з назвами з таблиці нижче.
 3. Перезавантажте інтеграцію або зачекайте до 15 хвилин.
 
-| Weather / category | cloudy | rain | snow | sun |
+| Погода / категорія | cloudy | rain | snow | sun |
 |---|---|---|---|---|
 | hot | `scene_01_hot_cloudy.png` | `scene_02_hot_rain.png` | – | `scene_03_hot_sun.png` |
 | warm | `scene_04_warm_cloudy.png` | `scene_05_warm_rain.png` | – | `scene_06_warm_sun.png` |
@@ -60,13 +58,13 @@
 | very_cold | `scene_14_v_cold_cloudy.png` | `scene_15_v_cold_rain.png` | `scene_16_v_cold_snow.png` | `scene_17_v_cold_sun.png` |
 | frost | `scene_18_frost_cloudy.png` | – | `scene_19_frost_snow.png` | `scene_20_frost_sun.png` |
 
-Ваш файл замінює стандартне зображення з такою самою назвою. Для відсутніх файлів показується персонаж з налаштувань, тож можна замінити лише частину сцен. Видаліть файли, щоб повернутися до стандартних.
+Ваш файл замінює стандартне зображення з такою ж назвою. Для відсутніх файлів показується персонаж з налаштувань, тож можна замінити лише частину сцен. Видаліть файли, щоб повернутися до стандартних.
 
 ## Картка Lovelace
 
 Встановіть **button-card** з HACS, додайте картку вручну та вставте файл для своєї мови: [English](examples/outfit_card.en.yaml) · [Русский](examples/outfit_card.ru.yaml) · [Українська](examples/outfit_card.uk.yaml) · [Română](examples/outfit_card.ro.yaml) · [Deutsch](examples/outfit_card.de.yaml)
 
-**Оновлення з 1.0:** замініть код картки на новий, інакше зображення не з’являться.
+**Оновлення з 1.0.0:** замініть код картки на новий, інакше зображення не з’являться.
 
 ## Підтримати проєкт
 

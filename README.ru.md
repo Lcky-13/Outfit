@@ -30,8 +30,6 @@
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Lcky-13&repository=Outfit&category=integration)
 
-[![Open your Home Assistant instance and show the dashboard of an app.](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=Outfit+%E2%80%94+Smart+Weather+Clothing+Advisor&repository_url=https%3A%2F%2Fgithub.com%2FLcky-13%2FOutfit)
-
 Ручная установка: скачайте `outfit.zip` из последнего релиза, распакуйте в `/homeassistant/custom_components/outfit/` и перезапустите.
 
 ## Настройки
@@ -39,7 +37,7 @@
 | Настройка | Описание |
 |---|---|
 | **Источник прогноза погоды** | Сущность Met.no, Open-Meteo или OpenWeatherMap с почасовым прогнозом. |
-| **Источник ощущаемой температуры** | Если сервис отдаёт ощущаемую температуру, используется она, иначе формула Стедмана по данным прогноза. Met.no её не отдаёт. |
+| **Источник ощущаемой температуры** | Если сервис отдаёт ощущаемую температуру, используется она; иначе — формула Стедмана по данным прогноза. Met.no её не отдаёт. |
 | **Персонаж** | Парень, девушка или пара. |
 | **Пороги** | Границы шести категорий в вашей системе единиц. |
 
@@ -51,7 +49,7 @@
 2. Положите их в `/homeassistant/www/outfit_scenes/` (папку создаёт интеграция), строго с именами из таблицы ниже.
 3. Перезагрузите интеграцию или подождите до 15 минут.
 
-| Weather / category | cloudy | rain | snow | sun |
+| Погода / категория | cloudy | rain | snow | sun |
 |---|---|---|---|---|
 | hot | `scene_01_hot_cloudy.png` | `scene_02_hot_rain.png` | – | `scene_03_hot_sun.png` |
 | warm | `scene_04_warm_cloudy.png` | `scene_05_warm_rain.png` | – | `scene_06_warm_sun.png` |
@@ -60,13 +58,13 @@
 | very_cold | `scene_14_v_cold_cloudy.png` | `scene_15_v_cold_rain.png` | `scene_16_v_cold_snow.png` | `scene_17_v_cold_sun.png` |
 | frost | `scene_18_frost_cloudy.png` | – | `scene_19_frost_snow.png` | `scene_20_frost_sun.png` |
 
-Ваш файл заменяет стандартную картинку с тем же именем. Для отсутствующих файлов показывается персонаж из настроек, поэтому можно заменить только часть сцен. Удалите файлы, чтобы вернуться к стандартным.
+Ваш файл заменяет стандартную картинку с тем же именем. Для отсутствующих файлов отображается персонаж из настроек, поэтому можно заменить только часть сцен. Удалите файлы, чтобы вернуться к стандартному набору.
 
 ## Карточка Lovelace
 
 Установите **button-card** из HACS, добавьте карточку вручную и вставьте файл для своего языка: [English](examples/outfit_card.en.yaml) · [Русский](examples/outfit_card.ru.yaml) · [Українська](examples/outfit_card.uk.yaml) · [Română](examples/outfit_card.ro.yaml) · [Deutsch](examples/outfit_card.de.yaml)
 
-**Обновление с 1.0:** замените код карточки на новый, иначе картинки не появятся.
+**Обновление с 1.0.0:** замените код карточки на новый, иначе картинки не появятся.
 
 ## Поддержать проект
 

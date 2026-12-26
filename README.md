@@ -8,7 +8,7 @@
 
 [![Downloads](https://img.shields.io/github/downloads/Lcky-13/outfit/total)](https://github.com/Lcky-13/outfit/releases)
 
-**Outfit** is a Home Assistant integration that tells you what to wear now and in 2, 4, 6 and 8 hours, with an illustrated character. It works with the **Met.no**, **Open-Meteo** and **OpenWeatherMap** integrations; all calculations run inside your Home Assistant.
+**Outfit** is a Home Assistant integration that tells you what to wear now and in 2, 4, 6, and 8 hours, with an illustrated character. It works with the **Met.no**, **Open-Meteo**, and **OpenWeatherMap** integrations; all calculations run inside your Home Assistant.
 
 <p align="center">
   <img src="docs/images/card_en.jpg" alt="Lovelace card" width="300">
@@ -16,9 +16,9 @@
 
 ## Features
 
-- Three characters: guy, girl or couple (20 scenes each).
-- Your own pictures, without editing the integration.
-- Separate choice of the forecast source and the feels-like source.
+- Three characters: guy, girl, or couple (20 scenes each).
+- Custom images without editing the integration.
+- Separate choice of forecast source and feels-like source.
 - Five languages (en, ru, uk, ro, de), following the Home Assistant language.
 - Temperature thresholds in °C or °F.
 
@@ -30,25 +30,23 @@
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Lcky-13&repository=Outfit&category=integration)
 
-[![Open your Home Assistant instance and show the dashboard of an app.](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=Outfit+%E2%80%94+Smart+Weather+Clothing+Advisor&repository_url=https%3A%2F%2Fgithub.com%2FLcky-13%2FOutfit)
-
-Manual installation: download `outfit.zip` from the latest release, unpack it into `/homeassistant/custom_components/outfit/` and restart.
+Manual installation: download `outfit.zip` from the latest release, unpack it into `/homeassistant/custom_components/outfit/`, and restart.
 
 ## Settings
 
 | Setting | Description |
 |---|---|
-| **Weather forecast source** | Met.no, Open-Meteo or OpenWeatherMap entity with an hourly forecast. |
-| **Feels-like source** | Its feels-like value is used when available, otherwise the Steadman formula is applied to the forecast data. Met.no has no feels-like value. |
-| **Character** | Guy, girl or couple. |
-| **Thresholds** | Borders of the six categories, in your unit system. |
+| **Weather forecast source** | Met.no, Open-Meteo, or OpenWeatherMap entity with an hourly forecast. |
+| **Feels-like source** | Uses the service's feels-like value when available; otherwise applies the Steadman formula to the forecast data. Met.no does not provide a feels-like value. |
+| **Character** | Guy, girl, or couple. |
+| **Thresholds** | Boundaries of the six categories in your unit system. |
 
-For OpenWeatherMap choose a mode with an hourly forecast (`forecast` or `v3.0`). Open-Meteo needs a recent Home Assistant version that provides hourly humidity and apparent temperature.
+For OpenWeatherMap, choose a mode with an hourly forecast (`forecast` or `v3.0`). Open-Meteo requires a recent Home Assistant version that provides hourly humidity and apparent temperature.
 
 ## Your own characters
 
-1. Create PNG pictures with a transparent background, about 800 px high.
-2. Put them into `/homeassistant/www/outfit_scenes/` (the folder is created by the integration), using exactly the file names below.
+1. Create PNG images with a transparent background, about 800 px tall.
+2. Put them in `/homeassistant/www/outfit_scenes/` (created automatically by the integration), using the exact file names in the table below.
 3. Reload the integration or wait up to 15 minutes.
 
 | Weather / category | cloudy | rain | snow | sun |
@@ -60,13 +58,13 @@ For OpenWeatherMap choose a mode with an hourly forecast (`forecast` or `v3.0`).
 | very_cold | `scene_14_v_cold_cloudy.png` | `scene_15_v_cold_rain.png` | `scene_16_v_cold_snow.png` | `scene_17_v_cold_sun.png` |
 | frost | `scene_18_frost_cloudy.png` | – | `scene_19_frost_snow.png` | `scene_20_frost_sun.png` |
 
-Your file replaces the standard picture with the same name. For missing files the character chosen in the settings is shown, so you can replace only some scenes. Delete the files to return to the standard set.
+Your file replaces the default image with the same name. For missing files, the character selected in settings is shown, so you can replace only part of the set. Delete the files to revert to the defaults.
 
 ## Lovelace card
 
-Install **button-card** from HACS, add a manual card and paste the file for your language: [English](examples/outfit_card.en.yaml) · [Русский](examples/outfit_card.ru.yaml) · [Українська](examples/outfit_card.uk.yaml) · [Română](examples/outfit_card.ro.yaml) · [Deutsch](examples/outfit_card.de.yaml)
+Install **button-card** from HACS, add a manual card, and paste the file for your language: [English](examples/outfit_card.en.yaml) · [Русский](examples/outfit_card.ru.yaml) · [Українська](examples/outfit_card.uk.yaml) · [Română](examples/outfit_card.ro.yaml) · [Deutsch](examples/outfit_card.de.yaml)
 
-**Updating from 1.0:** replace your card code with the new one, otherwise the pictures will not show.
+**Updating from 1.0.0:** replace your card code with the new one, otherwise the images will not appear.
 
 ## Support the project
 

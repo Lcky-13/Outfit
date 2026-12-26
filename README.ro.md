@@ -30,8 +30,6 @@
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Lcky-13&repository=Outfit&category=integration)
 
-[![Open your Home Assistant instance and show the dashboard of an app.](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=Outfit+%E2%80%94+Smart+Weather+Clothing+Advisor&repository_url=https%3A%2F%2Fgithub.com%2FLcky-13%2FOutfit)
-
 Instalare manuală: descărcați `outfit.zip` din ultima versiune publicată, dezarhivați în `/homeassistant/custom_components/outfit/` și reporniți.
 
 ## Setări
@@ -39,7 +37,7 @@ Instalare manuală: descărcați `outfit.zip` din ultima versiune publicată, de
 | Setare | Descriere |
 |---|---|
 | **Sursa prognozei meteo** | Entitate Met.no, Open-Meteo sau OpenWeatherMap cu prognoză orară. |
-| **Sursa temperaturii resimțite** | Dacă serviciul oferă temperatura resimțită, este folosită aceasta, altfel formula Steadman pe datele prognozei. Met.no nu o oferă. |
+| **Sursa temperaturii resimțite** | Dacă serviciul oferă temperatura resimțită, aceasta este folosită; altfel se aplică formula Steadman pe baza datelor din prognoză. Met.no nu o oferă. |
 | **Personaj** | Băiat, fată sau cuplu. |
 | **Praguri** | Limitele celor șase categorii, în unitățile dumneavoastră. |
 
@@ -51,7 +49,7 @@ Pentru OpenWeatherMap alegeți un mod cu prognoză orară (`forecast` sau `v3.0`
 2. Puneți-le în `/homeassistant/www/outfit_scenes/` (dosarul este creat de integrare), exact cu numele din tabelul de mai jos.
 3. Reîncărcați integrarea sau așteptați până la 15 minute.
 
-| Weather / category | cloudy | rain | snow | sun |
+| Vreme / categorie | cloudy | rain | snow | sun |
 |---|---|---|---|---|
 | hot | `scene_01_hot_cloudy.png` | `scene_02_hot_rain.png` | – | `scene_03_hot_sun.png` |
 | warm | `scene_04_warm_cloudy.png` | `scene_05_warm_rain.png` | – | `scene_06_warm_sun.png` |
@@ -60,13 +58,13 @@ Pentru OpenWeatherMap alegeți un mod cu prognoză orară (`forecast` sau `v3.0`
 | very_cold | `scene_14_v_cold_cloudy.png` | `scene_15_v_cold_rain.png` | `scene_16_v_cold_snow.png` | `scene_17_v_cold_sun.png` |
 | frost | `scene_18_frost_cloudy.png` | – | `scene_19_frost_snow.png` | `scene_20_frost_sun.png` |
 
-Fișierul dumneavoastră înlocuiește imaginea standard cu același nume. Pentru fișierele lipsă se afișează personajul ales în setări, deci puteți înlocui doar unele scene. Ștergeți fișierele pentru a reveni la setul standard.
+Fișierul dumneavoastră înlocuiește imaginea standard cu același nume. Pentru fișierele lipsă se afișează personajul ales în setări, deci puteți înlocui doar o parte din scene. Ștergeți fișierele pentru a reveni la setul standard.
 
 ## Card Lovelace
 
 Instalați **button-card** din HACS, adăugați un card manual și inserați fișierul pentru limba dumneavoastră: [English](examples/outfit_card.en.yaml) · [Русский](examples/outfit_card.ru.yaml) · [Українська](examples/outfit_card.uk.yaml) · [Română](examples/outfit_card.ro.yaml) · [Deutsch](examples/outfit_card.de.yaml)
 
-**Actualizare de la 1.0:** înlocuiți codul cardului cu cel nou, altfel imaginile nu vor apărea.
+**Actualizare de la 1.0.0:** înlocuiți codul cardului cu cel nou, altfel imaginile nu vor apărea.
 
 ## Susțineți proiectul
 
