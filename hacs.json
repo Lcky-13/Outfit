@@ -1,0 +1,8 @@
+{
+  "name": "Outfit — Smart Weather Clothing Advisor",
+  "homeassistant": "2025.1.0",
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "outfit.zip",
+  "hide_default_branch": true
+}
