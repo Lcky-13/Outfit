@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Outfit",
+        "description": "Selectați sursele meteo, personajul și pragurile categoriilor pentru temperatura resimțită. Limba integrării corespunde setărilor Home Assistant.",
+        "data": {
+          "weather_source": "Sursa prognozei meteo",
+          "feels_source": "Sursa temperaturii resimțite",
+          "character": "Personaj",
+          "hot_min": "FOARTE CALD de la (≥)",
+          "warm_min": "CALD de la (≥)",
+          "cool_min": "RĂCOARE de la (≥)",
+          "cold_min": "FRIG de la (≥)",
+          "frost_max": "GER până la (≤)"
+        },
+        "data_description": {
+          "weather_source": "Entitate Met.no, Open-Meteo sau OpenWeatherMap cu prognoză orară.",
+          "feels_source": "Dacă serviciul oferă temperatura resimțită, este folosită aceasta. În caz contrar, se calculează prin metoda Steadman din datele sursei de prognoză.",
+          "character": "Imaginile dumneavoastră din /homeassistant/www/outfit_scenes au prioritate (vedeți README).",
+          "frost_max": "Categoria „FOARTE FRIG” — se regăsește între pragurile categoriilor „FRIG” și „GER”."
+        }
+      }
+    },
+    "error": {
+      "entity_unavailable": "Entitatea lipsește sau este indisponibilă.",
+      "no_hourly_forecast": "Această entitate nu oferă o prognoză orară.",
+      "thresholds_invalid": "Pragurile trebuie să fie în ordine descrescătoare (FOARTE CALD > CALD > RĂCOARE > FRIG), iar valoarea categoriei „GER” trebuie să fie cu cel puțin 2 grade mai mică decât valoarea categoriei „FRIG”."
+    },
+    "abort": {
+      "already_configured": "Outfit este deja configurat.",
+      "no_met_source": "Nu a fost găsită nicio entitate meteo Met.no, Open-Meteo sau OpenWeatherMap. Adăugați mai întâi una dintre aceste integrări.",
+      "no_hourly_forecast": "Entitatea meteo nu oferă o prognoză orară."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Outfit",
+        "description": "Selectați sursele meteo, personajul și pragurile categoriilor pentru temperatura resimțită. Limba integrării corespunde setărilor Home Assistant.",
+        "data": {
+          "weather_source": "Sursa prognozei meteo",
+          "feels_source": "Sursa temperaturii resimțite",
+          "character": "Personaj",
+          "hot_min": "FOARTE CALD de la (≥)",
+          "warm_min": "CALD de la (≥)",
+          "cool_min": "RĂCOARE de la (≥)",
+          "cold_min": "FRIG de la (≥)",
+          "frost_max": "GER până la (≤)"
+        },
+        "data_description": {
+          "weather_source": "Entitate Met.no, Open-Meteo sau OpenWeatherMap cu prognoză orară.",
+          "feels_source": "Dacă serviciul oferă temperatura resimțită, este folosită aceasta. În caz contrar, se calculează prin metoda Steadman din datele sursei de prognoză.",
+          "character": "Imaginile dumneavoastră din /homeassistant/www/outfit_scenes au prioritate (vedeți README).",
+          "frost_max": "Categoria „FOARTE FRIG” — se regăsește între pragurile categoriilor „FRIG” și „GER”."
+        }
+      }
+    },
+    "error": {
+      "entity_unavailable": "Entitatea lipsește sau este indisponibilă.",
+      "no_hourly_forecast": "Această entitate nu oferă o prognoză orară.",
+      "thresholds_invalid": "Pragurile trebuie să fie în ordine descrescătoare (FOARTE CALD > CALD > RĂCOARE > FRIG), iar valoarea categoriei „GER” trebuie să fie cu cel puțin 2 grade mai mică decât valoarea categoriei „FRIG”."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommendation": {
+        "name": "Recomandare vestimentară",
+        "state": {
+          "light": "Îmbrăcăminte ușoară",
+          "tshirt": "Tricou",
+          "hoodie": "Hanorac sau jachetă ușoară",
+          "jacket": "Jachetă caldă",
+          "winter": "Set haine de iarnă"
+        }
+      },
+      "temperature": {
+        "name": "Temperatura aerului"
+      },
+      "feels_like": {
+        "name": "Se resimte ca"
+      },
+      "category": {
+        "name": "Categorie de temperatură",
+        "state": {
+          "hot": "Foarte cald",
+          "warm": "Cald",
+          "cool": "Răcoare",
+          "cold": "Frig",
+          "very_cold": "Foarte frig",
+          "frost": "Ger"
+        }
+      },
+      "condition": {
+        "name": "Condiții meteo",
+        "state": {
+          "sun": "Senin",
+          "cloudy": "Înnorat",
+          "rain": "Ploaie",
+          "snow": "Zăpadă"
+        }
+      },
+      "scene": {
+        "name": "Scenă"
+      },
+      "accessories": {
+        "name": "Accesorii"
+      },
+      "feels_2h": {
+        "name": "Se resimte peste 2 h"
+      },
+      "category_2h": {
+        "name": "Categorie peste 2 h",
+        "state": {
+          "hot": "Foarte cald",
+          "warm": "Cald",
+          "cool": "Răcoare",
+          "cold": "Frig",
+          "very_cold": "Foarte frig",
+          "frost": "Ger"
+        }
+      },
+      "feels_4h": {
+        "name": "Se resimte peste 4 h"
+      },
+      "category_4h": {
+        "name": "Categorie peste 4 h",
+        "state": {
+          "hot": "Foarte cald",
+          "warm": "Cald",
+          "cool": "Răcoare",
+          "cold": "Frig",
+          "very_cold": "Foarte frig",
+          "frost": "Ger"
+        }
+      },
+      "feels_6h": {
+        "name": "Se resimte peste 6 h"
+      },
+      "category_6h": {
+        "name": "Categorie peste 6 h",
+        "state": {
+          "hot": "Foarte cald",
+          "warm": "Cald",
+          "cool": "Răcoare",
+          "cold": "Frig",
+          "very_cold": "Foarte frig",
+          "frost": "Ger"
+        }
+      },
+      "feels_8h": {
+        "name": "Se resimte peste 8 h"
+      },
+      "category_8h": {
+        "name": "Categorie peste 8 h",
+        "state": {
+          "hot": "Foarte cald",
+          "warm": "Cald",
+          "cool": "Răcoare",
+          "cold": "Frig",
+          "very_cold": "Foarte frig",
+          "frost": "Ger"
+        }
+      },
+      "sources": {
+        "name": "Sursa meteo"
+      },
+      "feels_method": {
+        "name": "Sursă temperatură resimțită",
+        "state": {
+          "provided": "Valoare oferită de serviciu",
+          "calculated": "Calcul (Steadman)",
+          "unavailable": "Indisponibil"
+        }
+      },
+      "data_availability": {
+        "name": "Disponibilitatea datelor",
+        "state": {
+          "complete": "Completă",
+          "partial": "Parțială",
+          "unavailable": "Indisponibilă"
+        }
+      }
+    },
+    "select": {
+      "offset": {
+        "name": "Prognoză pentru",
+        "state": {
+          "now": "Acum",
+          "2h": "+2 h",
+          "4h": "+4 h",
+          "6h": "+6 h",
+          "8h": "+8 h"
+        }
+      }
+    }
+  },
+  "selector": {
+    "character": {
+      "options": {
+        "male": "Băiat",
+        "female": "Fată",
+        "couple": "Cuplu"
+      }
+    }
+  }
+}

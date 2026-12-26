@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Outfit",
+        "description": "Wähle die Wetterquellen, die Figur und die Grenzen der Kategorien nach gefühlter Temperatur. Die Sprache der Integration folgt den Home-Assistant-Einstellungen.",
+        "data": {
+          "weather_source": "Quelle der Wettervorhersage",
+          "feels_source": "Quelle der gefühlten Temperatur",
+          "character": "Figur",
+          "hot_min": "HEISS ab (≥)",
+          "warm_min": "WARM ab (≥)",
+          "cool_min": "KÜHL ab (≥)",
+          "cold_min": "KALT ab (≥)",
+          "frost_max": "FROST bis (≤)"
+        },
+        "data_description": {
+          "weather_source": "Entität von Met.no, Open-Meteo oder OpenWeatherMap mit stündlicher Vorhersage.",
+          "feels_source": "Liefert der Dienst eine gefühlte Temperatur, wird diese verwendet. Sonst wird sie nach Steadman aus den Daten der Vorhersagequelle berechnet.",
+          "character": "Eigene Bilder in /homeassistant/www/outfit_scenes haben Vorrang (siehe README).",
+          "frost_max": "„SEHR KALT“ umfasst alles zwischen den Werten für „FROST“ und „KALT“."
+        }
+      }
+    },
+    "error": {
+      "entity_unavailable": "Entität fehlt oder ist nicht verfügbar.",
+      "no_hourly_forecast": "Diese Entität bietet keine stündliche Vorhersage.",
+      "thresholds_invalid": "Die Schwellenwerte müssen absteigend sein (HEISS > WARM > KÜHL > KALT) und „FROST“ muss mindestens 2 Grad unter „KALT“ liegen."
+    },
+    "abort": {
+      "already_configured": "Outfit ist bereits eingerichtet.",
+      "no_met_source": "Keine Wetter-Entität von Met.no, Open-Meteo oder OpenWeatherMap gefunden. Füge zuerst eine dieser Integrationen hinzu.",
+      "no_hourly_forecast": "Die Wetter-Entität liefert keine stündliche Vorhersage."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Outfit",
+        "description": "Wähle die Wetterquellen, die Figur und die Grenzen der Kategorien nach gefühlter Temperatur. Die Sprache der Integration folgt den Home-Assistant-Einstellungen.",
+        "data": {
+          "weather_source": "Quelle der Wettervorhersage",
+          "feels_source": "Quelle der gefühlten Temperatur",
+          "character": "Figur",
+          "hot_min": "HEISS ab (≥)",
+          "warm_min": "WARM ab (≥)",
+          "cool_min": "KÜHL ab (≥)",
+          "cold_min": "KALT ab (≥)",
+          "frost_max": "FROST bis (≤)"
+        },
+        "data_description": {
+          "weather_source": "Entität von Met.no, Open-Meteo oder OpenWeatherMap mit stündlicher Vorhersage.",
+          "feels_source": "Liefert der Dienst eine gefühlte Temperatur, wird diese verwendet. Sonst wird sie nach Steadman aus den Daten der Vorhersagequelle berechnet.",
+          "character": "Eigene Bilder in /homeassistant/www/outfit_scenes haben Vorrang (siehe README).",
+          "frost_max": "„SEHR KALT“ umfasst alles zwischen den Werten für „FROST“ und „KALT“."
+        }
+      }
+    },
+    "error": {
+      "entity_unavailable": "Entität fehlt oder ist nicht verfügbar.",
+      "no_hourly_forecast": "Diese Entität bietet keine stündliche Vorhersage.",
+      "thresholds_invalid": "Die Schwellenwerte müssen absteigend sein (HEISS > WARM > KÜHL > KALT) und „FROST“ muss mindestens 2 Grad unter „KALT“ liegen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommendation": {
+        "name": "Kleidungsempfehlung",
+        "state": {
+          "light": "Leichte Kleidung",
+          "tshirt": "T-Shirt",
+          "hoodie": "Hoodie oder leichte Jacke",
+          "jacket": "Warme Jacke",
+          "winter": "Winterkleidung"
+        }
+      },
+      "temperature": {
+        "name": "Lufttemperatur"
+      },
+      "feels_like": {
+        "name": "Gefühlt wie"
+      },
+      "category": {
+        "name": "Temperaturkategorie",
+        "state": {
+          "hot": "Heiß",
+          "warm": "Warm",
+          "cool": "Kühl",
+          "cold": "Kalt",
+          "very_cold": "Sehr kalt",
+          "frost": "Frost"
+        }
+      },
+      "condition": {
+        "name": "Wetterbedingungen",
+        "state": {
+          "sun": "Klar",
+          "cloudy": "Bewölkt",
+          "rain": "Regen",
+          "snow": "Schnee"
+        }
+      },
+      "scene": {
+        "name": "Szene"
+      },
+      "accessories": {
+        "name": "Accessoires"
+      },
+      "feels_2h": {
+        "name": "Gefühlt in 2 Stunden"
+      },
+      "category_2h": {
+        "name": "Kategorie in 2 Stunden",
+        "state": {
+          "hot": "Heiß",
+          "warm": "Warm",
+          "cool": "Kühl",
+          "cold": "Kalt",
+          "very_cold": "Sehr kalt",
+          "frost": "Frost"
+        }
+      },
+      "feels_4h": {
+        "name": "Gefühlt in 4 Stunden"
+      },
+      "category_4h": {
+        "name": "Kategorie in 4 Stunden",
+        "state": {
+          "hot": "Heiß",
+          "warm": "Warm",
+          "cool": "Kühl",
+          "cold": "Kalt",
+          "very_cold": "Sehr kalt",
+          "frost": "Frost"
+        }
+      },
+      "feels_6h": {
+        "name": "Gefühlt in 6 Stunden"
+      },
+      "category_6h": {
+        "name": "Kategorie in 6 Stunden",
+        "state": {
+          "hot": "Heiß",
+          "warm": "Warm",
+          "cool": "Kühl",
+          "cold": "Kalt",
+          "very_cold": "Sehr kalt",
+          "frost": "Frost"
+        }
+      },
+      "feels_8h": {
+        "name": "Gefühlt in 8 Stunden"
+      },
+      "category_8h": {
+        "name": "Kategorie in 8 Stunden",
+        "state": {
+          "hot": "Heiß",
+          "warm": "Warm",
+          "cool": "Kühl",
+          "cold": "Kalt",
+          "very_cold": "Sehr kalt",
+          "frost": "Frost"
+        }
+      },
+      "sources": {
+        "name": "Wetterquelle"
+      },
+      "feels_method": {
+        "name": "Quelle der gefühlten Temperatur",
+        "state": {
+          "provided": "Vom Dienst bereitgestellt",
+          "calculated": "Berechnet (Steadman)",
+          "unavailable": "Nicht verfügbar"
+        }
+      },
+      "data_availability": {
+        "name": "Datenverfügbarkeit",
+        "state": {
+          "complete": "Vollständig",
+          "partial": "Teilweise",
+          "unavailable": "Nicht verfügbar"
+        }
+      }
+    },
+    "select": {
+      "offset": {
+        "name": "Vorhersagezeitraum",
+        "state": {
+          "now": "Jetzt",
+          "2h": "+2 Stunden",
+          "4h": "+4 Stunden",
+          "6h": "+6 Stunden",
+          "8h": "+8 Stunden"
+        }
+      }
+    }
+  },
+  "selector": {
+    "character": {
+      "options": {
+        "male": "Junge",
+        "female": "Mädchen",
+        "couple": "Paar"
+      }
+    }
+  }
+}

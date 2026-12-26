@@ -1,0 +1,207 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Outfit",
+        "description": "Choose the weather sources, the character and the feels-like thresholds. The integration language follows the Home Assistant settings.",
+        "data": {
+          "weather_source": "Weather forecast source",
+          "feels_source": "Feels-like source",
+          "character": "Character",
+          "hot_min": "HOT from (≥)",
+          "warm_min": "WARM from (≥)",
+          "cool_min": "COOL from (≥)",
+          "cold_min": "COLD from (≥)",
+          "frost_max": "FROST up to (≤)"
+        },
+        "data_description": {
+          "weather_source": "Met.no, Open-Meteo or OpenWeatherMap entity with an hourly forecast.",
+          "feels_source": "If this service provides a feels-like temperature, it is used. Otherwise it is calculated with the Steadman method from the data of the forecast source.",
+          "character": "Your own pictures in /homeassistant/www/outfit_scenes take priority (see README).",
+          "frost_max": "'VERY COLD' is everything between the 'FROST' and 'COLD' values."
+        }
+      }
+    },
+    "error": {
+      "entity_unavailable": "Entity is missing or unavailable.",
+      "no_hourly_forecast": "This entity has no hourly forecast.",
+      "thresholds_invalid": "Thresholds must descend (HOT > WARM > COOL > COLD) and 'FROST' must be at least 2 degrees below 'COLD'."
+    },
+    "abort": {
+      "already_configured": "Outfit is already configured.",
+      "no_met_source": "No Met.no, Open-Meteo or OpenWeatherMap weather entity found. Add one of these integrations first.",
+      "no_hourly_forecast": "The weather entity provides no hourly forecast."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Outfit",
+        "description": "Choose the weather sources, the character and the feels-like thresholds. The integration language follows the Home Assistant settings.",
+        "data": {
+          "weather_source": "Weather forecast source",
+          "feels_source": "Feels-like source",
+          "character": "Character",
+          "hot_min": "HOT from (≥)",
+          "warm_min": "WARM from (≥)",
+          "cool_min": "COOL from (≥)",
+          "cold_min": "COLD from (≥)",
+          "frost_max": "FROST up to (≤)"
+        },
+        "data_description": {
+          "weather_source": "Met.no, Open-Meteo or OpenWeatherMap entity with an hourly forecast.",
+          "feels_source": "If this service provides a feels-like temperature, it is used. Otherwise it is calculated with the Steadman method from the data of the forecast source.",
+          "character": "Your own pictures in /homeassistant/www/outfit_scenes take priority (see README).",
+          "frost_max": "'VERY COLD' is everything between the 'FROST' and 'COLD' values."
+        }
+      }
+    },
+    "error": {
+      "entity_unavailable": "Entity is missing or unavailable.",
+      "no_hourly_forecast": "This entity has no hourly forecast.",
+      "thresholds_invalid": "Thresholds must descend (HOT > WARM > COOL > COLD) and 'FROST' must be at least 2 degrees below 'COLD'."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommendation": {
+        "name": "Clothing recommendation",
+        "state": {
+          "light": "Light clothes",
+          "tshirt": "T-shirt",
+          "hoodie": "Hoodie or light jacket",
+          "jacket": "Warm jacket",
+          "winter": "Winter set"
+        }
+      },
+      "temperature": {
+        "name": "Air temperature"
+      },
+      "feels_like": {
+        "name": "Feels like"
+      },
+      "category": {
+        "name": "Temperature category",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "condition": {
+        "name": "Sky condition",
+        "state": {
+          "sun": "Clear",
+          "cloudy": "Cloudy",
+          "rain": "Rain",
+          "snow": "Snow"
+        }
+      },
+      "scene": {
+        "name": "Scene"
+      },
+      "accessories": {
+        "name": "Accessories"
+      },
+      "feels_2h": {
+        "name": "Feels like in 2 hours"
+      },
+      "category_2h": {
+        "name": "Category in 2 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "feels_4h": {
+        "name": "Feels like in 4 hours"
+      },
+      "category_4h": {
+        "name": "Category in 4 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "feels_6h": {
+        "name": "Feels like in 6 hours"
+      },
+      "category_6h": {
+        "name": "Category in 6 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "feels_8h": {
+        "name": "Feels like in 8 hours"
+      },
+      "category_8h": {
+        "name": "Category in 8 hours",
+        "state": {
+          "hot": "Hot",
+          "warm": "Warm",
+          "cool": "Cool",
+          "cold": "Cold",
+          "very_cold": "Very cold",
+          "frost": "Frost"
+        }
+      },
+      "sources": {
+        "name": "Weather source"
+      },
+      "feels_method": {
+        "name": "Feels-like source",
+        "state": {
+          "provided": "Provided by service",
+          "calculated": "Calculated (Steadman)",
+          "unavailable": "Unavailable"
+        }
+      },
+      "data_availability": {
+        "name": "Data availability",
+        "state": {
+          "complete": "Complete",
+          "partial": "Partial",
+          "unavailable": "Unavailable"
+        }
+      }
+    },
+    "select": {
+      "offset": {
+        "name": "Forecast offset",
+        "state": {
+          "now": "Now",
+          "2h": "+2 hours",
+          "4h": "+4 hours",
+          "6h": "+6 hours",
+          "8h": "+8 hours"
+        }
+      }
+    }
+  },
+  "selector": {
+    "character": {
+      "options": {
+        "male": "Guy",
+        "female": "Girl",
+        "couple": "Couple"
+      }
+    }
+  }
+}
